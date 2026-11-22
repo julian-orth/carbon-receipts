@@ -57,7 +57,7 @@ describe('UserMenu', () => {
     const menu = await screen.findByRole('menu')
     expect(within(menu).getByText('alice@example.com')).toBeInTheDocument()
     expect(within(menu).getByRole('menuitem', { name: 'Konto' })).toHaveAttribute('href', '/konto')
-    expect(within(menu).getByRole('menuitemradio', { name: 'Wie das System' })).toBeChecked()
+    expect(within(menu).getByRole('menuitemradio', { name: 'System' })).toBeChecked()
     expect(within(menu).getByRole('menuitem', { name: 'Abmelden' })).toBeInTheDocument()
   })
 

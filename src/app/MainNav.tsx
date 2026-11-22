@@ -3,27 +3,37 @@ import { useAuth } from '@/features/auth/auth-context'
 import { useReceipts } from '@/features/receipts/queries'
 import { cn } from '@/lib/utils'
 
-const LINKS: { to: string; label: string; short?: string; end: boolean }[] = [
+type NavItem = { to: string; label: string; short?: string; end: boolean }
+
+const APP_LINKS: NavItem[] = [
   { to: '/', label: 'Übersicht', end: true },
   { to: '/receipts', label: 'Belege', end: false },
-  { to: '/datenbasis', label: 'Datenbasis', short: 'Daten', end: false },
 ]
+/** Public reference data: visible without an account. */
+const DATA_LINK: NavItem = { to: '/datenbasis', label: 'Datenbasis', short: 'Daten', end: false }
 
 export function MainNav() {
   const auth = useAuth()
-  if (auth.status !== 'authenticated') return null
-  return <AuthenticatedNav />
+  if (auth.status === 'loading') return null
+  return auth.status === 'authenticated' ? (
+    <AuthenticatedNav />
+  ) : (
+    <NavList links={[DATA_LINK]} toReview={0} />
+  )
 }
 
 function AuthenticatedNav() {
   const receipts = useReceipts()
   const toReview = receipts.data?.filter((receipt) => receipt.status === 'review').length ?? 0
+  return <NavList links={[...APP_LINKS, DATA_LINK]} toReview={toReview} />
+}
 
+function NavList({ links, toReview }: { links: NavItem[]; toReview: number }) {
   return (
     // On phones the three links would push the account buttons out of the screen: tighter
     // padding, a short label, and a scrollable list as the last resort (padding keeps the focus ring).
     <ul className="-m-1 flex min-w-0 [scrollbar-width:none] items-center gap-0.5 overflow-x-auto p-1 sm:gap-1">
-      {LINKS.map((link) => (
+      {links.map((link) => (
         <li key={link.to}>
           <NavLink
             to={link.to}

@@ -12,6 +12,7 @@ import {
   ShoppingBasket,
   X,
 } from 'lucide-react'
+import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
 import { type ReactNode, useId, useState } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -42,6 +43,17 @@ const SORT_OPTIONS: ReadonlyArray<{ value: FactorSort; label: string }> = [
   { value: 'value-asc', label: 'Wert aufsteigend' },
   { value: 'value-desc', label: 'Wert absteigend' },
 ]
+
+const SECTION_TITLE =
+  'text-[clamp(1.35rem,3vw,1.75rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance'
+const FOCUS = 'focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
+
+const SECTIONS = [
+  { id: 'bedeutung', label: 'Bedeutung' },
+  { id: 'genauigkeit', label: 'Genauigkeit' },
+  { id: 'quellen', label: 'Quellen' },
+  { id: 'faktoren', label: 'Alle Faktoren' },
+] as const
 
 const dateFormatter = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' })
 const formatDate = (iso: string) => dateFormatter.format(new Date(`${iso}T12:00:00`))
@@ -83,16 +95,44 @@ export function FactorsPage() {
   const categories = useEmissionCategories()
 
   return (
-    <div className="space-y-10">
+    <div className="relative mx-auto max-w-6xl space-y-14">
       <title>Datenbasis · Carbon Receipts</title>
-      <header className="animate-rise">
-        <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-[44px] sm:leading-[1.05]">
+      {/* Decorative: a faint dot grid behind the header, same as the project page. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-[420px] [background-image:radial-gradient(circle_at_1px_1px,color-mix(in_srgb,var(--foreground)_22%,transparent)_1px,transparent_0)] [mask-image:radial-gradient(ellipse_at_70%_0%,black,transparent_70%)] [background-size:22px_22px]"
+      />
+      <header className="max-w-3xl animate-rise space-y-[18px]">
+        <Link
+          to="/"
+          className="mb-3 inline-block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          ← Zur App
+        </Link>
+        <h1 className="text-[clamp(2.125rem,6vw,3.625rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance">
           Datenbasis
         </h1>
-        <p className="mt-2.5 max-w-2xl text-base text-muted-foreground sm:text-[17px]">
+        <p className="max-w-[62ch] text-base leading-relaxed text-muted-foreground sm:text-[17px]">
           Alle Emissionsfaktoren, mit denen deine Belege berechnet werden – vollständig und mit
           Quelle. Stand: November 2026, die Werte werden nicht aktualisiert.
         </p>
+        <nav aria-label="Auf dieser Seite" className="pt-1.5">
+          <ul className="flex flex-wrap gap-2">
+            {SECTIONS.map((section) => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  className={cn(
+                    'inline-block rounded-full border bg-card px-3 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground hover:text-foreground',
+                    FOCUS,
+                  )}
+                >
+                  {section.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
       {categories.isPending && (
@@ -155,11 +195,13 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
 
   return (
     <>
-      <section
-        aria-labelledby="focus-title"
-        className="grid gap-6 rounded-3xl border border-brand/60 bg-brand/20 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10 dark:border-brand/30 dark:bg-brand/10"
-      >
-        <div className="flex items-start gap-4">
+      <section aria-labelledby="focus-title" className="space-y-5">
+        <dl className="grid overflow-hidden rounded-2xl lime-surface sm:grid-cols-3">
+          <Stat label="Faktoren" value={factors.length} />
+          <Stat label="Gruppen" value={groups.length} />
+          <Stat label="Quellen" value={sources.length} />
+        </dl>
+        <div className="flex items-start gap-4 rounded-2xl border bg-card p-5">
           <span
             aria-hidden="true"
             className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-brand-foreground"
@@ -170,33 +212,26 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
             <h2 id="focus-title" className="font-semibold tracking-tight">
               Fokus: Lebensmittel und Benzin
             </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-foreground/75">
+            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
               Die App rechnet Supermarkt- und Tankbelege. Strom, Heizung, Kleidung oder Reisen
               fehlen, weil die Datenlage dafür nicht reicht: Veröffentlichte Faktoren, die sich auf
               einen einzelnen Beleg anwenden lassen, gibt es nur für Lebensmittel und Kraftstoff.
             </p>
           </div>
         </div>
-        <dl className="grid grid-cols-3 divide-x divide-foreground/15 rounded-2xl bg-background/60 py-3 dark:bg-background/40">
-          <Stat label="Faktoren" value={factors.length} />
-          <Stat label="Gruppen" value={groups.length} />
-          <Stat label="Quellen" value={sources.length} />
-        </dl>
       </section>
 
-      <section aria-labelledby="notes-title" className="space-y-4">
-        <h2 id="notes-title" className="text-lg font-semibold tracking-tight">
+      <section id="bedeutung" aria-labelledby="notes-title" className="scroll-mt-24 space-y-5">
+        <h2 id="notes-title" className={SECTION_TITLE}>
           Was die Zahlen bedeuten – und was nicht
         </h2>
         <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           {NOTES.map((note) => (
-            <li key={note.title} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
-              <span
-                aria-hidden="true"
-                className="grid size-9 place-items-center rounded-xl bg-brand/30 text-foreground dark:bg-brand/15 dark:text-brand"
-              >
-                <note.icon className="size-[18px]" strokeWidth={1.9} />
-              </span>
+            <li
+              key={note.title}
+              className="flex flex-col gap-3 rounded-t-sm rounded-b-xl border border-t-[3px] border-t-foreground bg-card p-4 pb-[18px]"
+            >
+              <note.icon aria-hidden="true" className="size-5" strokeWidth={1.9} />
               <div>
                 <p className="text-sm font-medium">{note.title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{note.text}</p>
@@ -206,10 +241,12 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
         </ul>
       </section>
 
-      <AccuracyCard />
+      <div id="genauigkeit" className="scroll-mt-24">
+        <AccuracyCard />
+      </div>
 
-      <section aria-labelledby="sources-title" className="space-y-4">
-        <h2 id="sources-title" className="text-lg font-semibold tracking-tight">
+      <section id="quellen" aria-labelledby="sources-title" className="scroll-mt-24 space-y-5">
+        <h2 id="sources-title" className={SECTION_TITLE}>
           Quellen
         </h2>
         <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
@@ -251,10 +288,10 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
         )}
       </section>
 
-      <section aria-labelledby="factors-title" className="space-y-5">
+      <section id="faktoren" aria-labelledby="factors-title" className="scroll-mt-24 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="factors-title" className="text-lg font-semibold tracking-tight">
+            <h2 id="factors-title" className={SECTION_TITLE}>
               Alle Faktoren
             </h2>
             <p aria-live="polite" className="mt-0.5 text-sm text-muted-foreground">
@@ -393,9 +430,11 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="px-5 text-center sm:px-7">
-      <dt className="text-xs font-medium text-foreground/60">{label}</dt>
-      <dd className="mt-0.5 font-mono text-3xl font-semibold tracking-tight">{value}</dd>
+    <div className="flex flex-col-reverse justify-end gap-1.5 border-black/15 p-6 not-first:border-t sm:not-first:border-t-0 sm:not-first:border-l">
+      <dt className="text-sm leading-snug opacity-80">{label}</dt>
+      <dd className="font-mono text-[clamp(2.4rem,5vw,3.5rem)] leading-none font-medium tracking-[-0.05em]">
+        {value}
+      </dd>
     </div>
   )
 }

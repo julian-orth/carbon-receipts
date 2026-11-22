@@ -5,7 +5,7 @@ import { type ThemePreference, useTheme } from '@/lib/theme'
 const OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Hell', icon: Sun },
   { value: 'dark', label: 'Dunkel', icon: Moon },
-  { value: 'system', label: 'Wie das System', icon: Monitor },
+  { value: 'system', label: 'System', icon: Monitor },
 ]
 
 const isPreference = (value: string): value is ThemePreference =>

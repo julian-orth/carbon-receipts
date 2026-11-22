@@ -30,7 +30,12 @@ test('dashboard, receipts and review', async ({ page }) => {
     .getByRole('navigation', { name: 'Hauptnavigation' })
     .getByRole('link', { name: 'Belege' })
     .click()
-  await expect(page.getByRole('list', { name: 'Deine Belege' })).toBeVisible()
+  // Receipts are grouped by month; the newest month starts open.
+  await expect(page.getByRole('heading', { name: 'Deine Belege' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Dieser Monat/ })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
   await expectNoSeriousViolations(page)
 
   await page

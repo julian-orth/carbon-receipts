@@ -1,4 +1,4 @@
-import { Link, Outlet, ScrollRestoration } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { BrandMark } from '@/components/BrandMark'
 import { AiQuotaBadge } from '@/features/account/components/AiQuotaBadge'
 import { useAuth } from '@/features/auth/auth-context'
@@ -17,6 +17,7 @@ const FOOTER_LINKS = [
 
 export function RootLayout() {
   const auth = useAuth()
+  const { pathname } = useLocation()
   return (
     <UploadFlowProvider>
       <div className="flex min-h-svh flex-col bg-background text-foreground">
@@ -42,6 +43,14 @@ export function RootLayout() {
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
               {/* Signed in, the theme lives in the account menu. */}
               {auth.status === 'unauthenticated' && <ThemeToggle />}
+              {auth.status === 'unauthenticated' && pathname !== '/login' && (
+                <Link
+                  to="/login"
+                  className="inline-flex h-10 items-center rounded-full border bg-card px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  Anmelden
+                </Link>
+              )}
               {auth.status === 'authenticated' && <AiQuotaBadge />}
               {/* Inverted (not the brand green) so it does not blend into the avatar next to it. */}
               <UploadButton

@@ -77,6 +77,21 @@ export function PrivacyPage() {
       </section>
 
       <section>
+        <h2>Anonyme Auswertung der Nutzung</h2>
+        <p>
+          Für den Betrieb und zum Verbessern der App werden Zahlen zusammengefasst: wie viele Konten
+          es gibt, wie oft die Demo und die Anmeldung genutzt werden, wie viele Belege pro Tag
+          analysiert werden, wie oft Analysen scheitern und warum, und welcher Anteil der erkannten
+          Positionen einen CO₂e-Wert bekommt. Die Auswertung zeigt nur Summen: keine Namen,
+          E-Mail-Adressen, IP-Adressen, Kennungen oder Beleginhalte. Gruppen mit weniger als 5
+          Konten werden ausgeblendet. Dafür wird nichts zusätzlich erfasst und kein Tracking-Dienst
+          eingesetzt; die Zahlen entstehen aus den Daten, die oben ohnehin beschrieben sind, und aus
+          dem Anmelde-Protokoll von Supabase. Das Demo-Konto wird getrennt gezählt. Rechtsgrundlage
+          ist der sichere Betrieb und die Verbesserung der App (Art. 6 Abs. 1 lit. f DSGVO).
+        </p>
+      </section>
+
+      <section>
         <h2>Wie lange Daten gespeichert werden</h2>
         <p>
           Bis du dein Konto löschst. Das geht jederzeit selbst unter{' '}

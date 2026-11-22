@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { authenticated, loading, unauthenticated } from '@/test/auth'
 import { renderRoutes } from '@/test/render'
@@ -21,10 +21,23 @@ describe('routes', () => {
   })
 
   it('redirects anonymous users from protected routes to /login', async () => {
-    const { router } = renderRoutes(routes, { auth: unauthenticated })
+    const { router } = renderRoutes(routes, { initialPath: '/receipts', auth: unauthenticated })
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
-    expect(router.state.location.state).toEqual({ from: '/' })
+    expect(router.state.location.state).toEqual({ from: '/receipts' })
     expect(await screen.findByRole('heading', { name: 'Anmelden' })).toBeInTheDocument()
+  })
+
+  it('shows the landing page at / to visitors who are not signed in', async () => {
+    const { router } = renderRoutes(routes, { auth: unauthenticated })
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: /Wie viel CO₂ steckt in deinem Einkauf/ },
+        LAZY_ROUTE,
+      ),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
+    expect(screen.getAllByRole('link', { name: 'Anmelden' }).length).toBeGreaterThan(0)
   })
 
   it('shows a spinner while the session is restored', async () => {
@@ -37,6 +50,20 @@ describe('routes', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Über dieses Projekt' }, LAZY_ROUTE),
     ).toBeInTheDocument()
+  })
+
+  it('shows the data basis without a login, linked in the main navigation', async () => {
+    renderRoutes(routes, { initialPath: '/datenbasis', auth: unauthenticated })
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Datenbasis' }, LAZY_ROUTE),
+    ).toBeInTheDocument()
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' })
+    expect(within(nav).getByRole('link', { name: 'Datenbasis' })).toHaveAttribute(
+      'href',
+      '/datenbasis',
+    )
+    // The app links stay behind the login.
+    expect(within(nav).queryByRole('link', { name: 'Belege' })).not.toBeInTheDocument()
   })
 
   it('shows the legal pages without a login', async () => {

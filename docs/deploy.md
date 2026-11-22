@@ -51,6 +51,8 @@ In the dashboard under **Authentication → URL Configuration**:
 - Redirect URLs: `https://<your-app>.vercel.app/auth/callback` (add
   `http://localhost:5173/auth/callback` if you want to use the hosted project locally)
 
+**Email templates:** `supabase/templates/*.html` apply locally via `config.toml`. In production paste them under **Authentication → Emails → Templates** ("Magic Link" and "Confirm signup", subject lines are in `config.toml`).
+
 **Email:** the built-in mail service only sends a few emails per hour. For a public demo set up a
 custom SMTP provider (e.g. Resend, free tier) under **Authentication → Emails → SMTP Settings**.
 
@@ -84,6 +86,19 @@ custom SMTP provider (e.g. Resend, free tier) under **Authentication → Emails 
      $$ select private.reset_demo_data((select id from auth.users where email = 'demo@carbon-receipts.app')) $$
    );
    ```
+
+## 4b. Admin
+
+The admin page (`/admin`, "Admin" in the account menu) shows anonymous, aggregated figures. Nobody
+is an admin by default and the API cannot add one; do it once in the **SQL Editor**:
+
+```sql
+insert into private.admins (user_id)
+select id from auth.users where email = 'you@example.com';
+```
+
+Remove with `delete from private.admins where user_id = …`. Locally: sign in once, then run the
+same statement against `supabase_db_carbon-receipts` (see decision 042).
 
 ## 5. Vercel
 

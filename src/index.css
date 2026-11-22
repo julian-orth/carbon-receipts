@@ -277,7 +277,7 @@
   --animate-print: print 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-pop: pop 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-sweep: sweep 1.5s linear infinite;
-  --animate-scan: scan 2.6s ease-in-out infinite;
+  --animate-scan: scan 4.6s ease-in-out infinite;
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-blink: blink 1.2s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
@@ -387,4 +387,34 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* About page: the lime "code only" surface (soft gradient, plus marks, contour rings in the
+   corner). It stays lime in both themes, so its text colour is fixed. */
+@utility lime-surface {
+  color: #121412;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%23121412' stroke-opacity='0.09' stroke-width='1.2'%3E%3Ccircle cx='260' cy='0' r='60'/%3E%3Ccircle cx='260' cy='0' r='100'/%3E%3Ccircle cx='260' cy='0' r='140'/%3E%3Ccircle cx='260' cy='0' r='180'/%3E%3Ccircle cx='260' cy='0' r='220'/%3E%3C/svg%3E")
+      top right / 260px 260px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' stroke='%23121412' stroke-opacity='0.12' stroke-width='1'%3E%3Cpath d='M10 7v6M7 10h6'/%3E%3C/svg%3E"),
+    linear-gradient(155deg, #d9f78f 0%, #c8f169 45%, #b6e255 100%);
+}
+
+/* About page: the diagonal hatch of the "the AI may suggest" zone, fading out from the top left. */
+@utility hatch-surface {
+  background:
+    linear-gradient(160deg, var(--background) 0%, transparent 55%),
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 9px,
+      color-mix(in srgb, var(--foreground) 13%, transparent) 9px 10px
+    ),
+    var(--background);
+}
+
+/* About page: torn edge of a till receipt (zigzag along the bottom). */
+@utility slip-edge {
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% /
+    12px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
 }
