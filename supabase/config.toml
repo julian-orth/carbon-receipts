@@ -243,6 +243,15 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# Branded templates (same look as the app). Magic link = existing users, confirmation = first login.
+[auth.email.template.magic_link]
+subject = "Dein Login-Link für Carbon Receipts"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.confirmation]
+subject = "Willkommen bei Carbon Receipts"
+content_path = "./supabase/templates/confirmation.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

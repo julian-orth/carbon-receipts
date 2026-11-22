@@ -1,7 +1,8 @@
-import { Check, LogOut, Monitor, Moon, Sun, UserRound } from 'lucide-react'
+import { ChartNoAxesColumn, Check, LogOut, Monitor, Moon, Sun, UserRound } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { Link } from 'react-router'
 import { initialsOf } from '@/features/account/account-logic'
+import { useIsAdmin } from '@/features/admin/queries'
 import { useProfile } from '@/features/account/queries'
 import { type ThemePreference, useTheme } from '@/lib/theme'
 import { useAuth } from './auth-context'
@@ -10,7 +11,7 @@ import { useSignOut } from './mutations'
 const THEMES: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Hell', icon: Sun },
   { value: 'dark', label: 'Dunkel', icon: Moon },
-  { value: 'system', label: 'Wie das System', icon: Monitor },
+  { value: 'system', label: 'System', icon: Monitor },
 ]
 
 const isPreference = (value: string): value is ThemePreference =>
@@ -27,6 +28,7 @@ export function UserMenu() {
   const auth = useAuth()
   const signOut = useSignOut()
   const profile = useProfile()
+  const isAdmin = useIsAdmin()
   const { preference, setPreference } = useTheme()
 
   if (auth.status !== 'authenticated') return null
@@ -59,6 +61,14 @@ export function UserMenu() {
               Konto
             </Link>
           </DropdownMenu.Item>
+          {isAdmin.data && (
+            <DropdownMenu.Item asChild>
+              <Link to="/admin" className={ITEM}>
+                <ChartNoAxesColumn aria-hidden className="size-4 text-muted-foreground" />
+                Admin
+              </Link>
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           <DropdownMenu.Label className="px-2.5 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
             Darstellung

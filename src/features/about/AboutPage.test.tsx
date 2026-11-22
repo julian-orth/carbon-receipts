@@ -10,7 +10,7 @@ describe('AboutPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Über dieses Projekt' })).toBeVisible()
     const flow = screen.getByRole('region', { name: 'Was passiert mit einem Beleg?' })
-    expect(within(flow).getAllByRole('heading', { level: 3 })).toHaveLength(6)
+    expect(within(flow).getAllByRole('heading', { level: 3 })).toHaveLength(5)
 
     const decisions = screen.getByRole('region', { name: 'Fünf Entscheidungen' })
     expect(within(decisions).getAllByRole('listitem')).toHaveLength(5)

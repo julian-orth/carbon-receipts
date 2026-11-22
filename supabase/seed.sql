@@ -14,7 +14,7 @@ insert into auth.users (
   'demo@carbon-receipts.app',
   extensions.crypt('demo-carbon-receipts', extensions.gen_salt('bf')),
   now(),
-  '{"provider": "email", "providers": ["email"]}',
+  '{"provider": "email", "providers": ["email"], "demo": true}',
   '{"full_name": "Demo"}',
   now(), now(), '', '', '', ''
 );

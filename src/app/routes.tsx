@@ -14,6 +14,10 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     hydrateFallbackElement: <FullPageSpinner />,
     children: [
+      {
+        index: true,
+        lazy: async () => ({ Component: (await import('./HomePage')).HomePage }),
+      },
       { path: 'login', element: <LoginPage /> },
       {
         path: 'impressum',
@@ -33,16 +37,17 @@ export const routes: RouteObject[] = [
           Component: (await import('@/features/about/AboutPage')).AboutPage,
         }),
       },
+      {
+        // Public reference data (anon may read emission_categories), so recruiters can see it too.
+        path: 'datenbasis',
+        lazy: async () => ({
+          Component: (await import('@/features/factors/FactorsPage')).FactorsPage,
+        }),
+      },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
       {
         element: <RequireAuth />,
         children: [
-          {
-            index: true,
-            lazy: async () => ({
-              Component: (await import('@/features/dashboard/DashboardPage')).DashboardPage,
-            }),
-          },
           {
             path: 'receipts',
             lazy: async () => ({
@@ -56,9 +61,9 @@ export const routes: RouteObject[] = [
             }),
           },
           {
-            path: 'datenbasis',
+            path: 'admin',
             lazy: async () => ({
-              Component: (await import('@/features/factors/FactorsPage')).FactorsPage,
+              Component: (await import('@/features/admin/AdminPage')).AdminPage,
             }),
           },
           {

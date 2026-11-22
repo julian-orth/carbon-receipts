@@ -439,6 +439,7 @@ export type Database = {
       }
     }
     Functions: {
+      admin_dashboard: { Args: { p_days?: number }; Returns: Json }
       claim_receipt: {
         Args: { p_receipt_id: string; p_user_id: string }
         Returns: {
@@ -472,6 +473,7 @@ export type Database = {
           status: Database['public']['Enums']['receipt_status']
         }[]
       }
+      is_admin: { Args: never; Returns: boolean }
       start_manual_entry: { Args: { p_receipt_id: string }; Returns: undefined }
     }
     Enums: {

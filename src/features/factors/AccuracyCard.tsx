@@ -7,10 +7,13 @@ export function AccuracyCard({ report = ACCURACY }: { report?: AccuracyReport })
   return (
     <section aria-labelledby="accuracy-title" className="space-y-4">
       <div>
-        <h2 id="accuracy-title" className="text-lg font-semibold tracking-tight">
+        <h2
+          id="accuracy-title"
+          className="text-[clamp(1.35rem,3vw,1.75rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance"
+        >
           Wie genau liest die KI?
         </h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           {measured && report.receipts
             ? `Von Hand geprüft an ${report.receipts} echten Belegen${report.measuredOn ? ` (Stand ${formatDate(report.measuredOn)})` : ''}.`
             : 'Die Messung an echten Belegen steht noch aus. Sobald sie fertig ist, stehen die Werte hier.'}

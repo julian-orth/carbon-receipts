@@ -48,6 +48,9 @@ dashboard shows the trend, hotspots, concrete alternatives and a monthly goal.
   items calculated") naming examples of what has no factor
 - **Data basis page** listing every emission factor with value, unit and the exact table row of its
   source, plus the known limits and a CSV download
+- **Admin page** (`/admin`, only for accounts listed in `private.admins`): anonymous, aggregated
+  figures – visitors and accounts, analyses per day and why they fail, AI providers, recognition
+  quality, signup cohorts. No identifiers or receipt content; small groups are left out (decision 042)
 - **Account page**: profile, usage and today's AI quota, a JSON download of all data, and deleting
   the account together with its photos (edge function); Impressum and Datenschutz pages
 - **Accessible**: semantic HTML, keyboard operable, visible focus, table view for the chart, status

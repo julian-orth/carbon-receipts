@@ -575,3 +575,66 @@ to compare the lines with the photo the user had to open it in a new tab.
   list stays about two screens long after a year. A list of up to 8 receipts is shown completely.
 - "In Arbeit" stays a separate block above: a receipt being analysed is not a month yet.
 - Limit: the open/closed state is per visit, not remembered; there is no "expand all".
+
+## 041 – Landing page at `/` for visitors
+
+- `/` is no longer behind `RequireAuth`: `HomePage` shows the landing page to visitors and the
+  dashboard (lazy, it pulls in Recharts) to signed-in users. Every other app route still redirects
+  to `/login`, so the redirect test now uses `/receipts`. Visitors get an "Anmelden" button in the
+  header (not on `/login` itself).
+- Content: the question as headline, an illustrated example receipt with the real demo factors
+  (4,6 + 2,8 + 2,28 + 0,4 = 10,08 kg), three steps, three views of the app, small features, an
+  honest box with the limits (food and fuel only, averages, accuracy not measured, free-tier data
+  use) and a closing call to action. The demo button only renders when demo credentials are set.
+- The three pictures are real screenshots of the demo (`public/landing/*-light|dark.jpg`, 1280 x 800,
+  following the theme). `MediaFrame` takes `video` / `videoDark` per view, so a screen recording
+  replaces a picture by adding one path in `LandingPage.tsx` (the picture stays as the poster).
+- The screenshots are a snapshot of the UI and have to be retaken when it changes noticeably.
+
+## 042 – Admin page: anonymous aggregates, the demo account counts
+
+- **What it is for:** seeing how the app is used and where it breaks, across all users. It answers
+  operating questions (are analyses failing, which provider answers, does anyone upload after
+  signing up), not "what does user X do".
+- **Anonymous by construction.** One function, `public.admin_dashboard(days)`, returns aggregates
+  as JSON: no user id, e-mail, IP address, name or receipt content (a pgTAP test fails if a UUID or
+  an `@` appears in the result). Cells that describe a _group of people_ (signup cohorts, receipts
+  per account) are left out below 5 (`min_group_size`); counts of events (receipts per day, errors)
+  are shown as they are. There are no per-person views and no activity log of our own.
+- **Access.** `private.admins` (no grants, RLS on, nothing in the API can touch it) plus a
+  `SECURITY DEFINER` check inside the function. There is deliberately no "or is admin" branch in
+  any RLS policy: one function is a smaller thing to get right than one exception per table. The
+  page shows the not-found page to everyone else, so it does not announce itself.
+- **The demo counts, as its own series.** Its credentials are public and it is shared, so what is
+  measurable is _how many sign-ins_, from `auth.audit_log_entries` (this survives the demo reset;
+  the demo's receipts and AI usage do not). Its seeded receipts (a "photo" without a file) are
+  filtered out everywhere; a real upload by a visitor counts. Demo visitors are never linked to a
+  later account, on purpose: the page only shows "new accounts per 100 demo logins" as a rough
+  indicator.
+- **Sources:** profiles, receipts, line items, `ai_usage`, `ai_provider_state`, category mappings
+  and the auth log, all read inside the function. Only counts leave it. Days are in Europe/Berlin
+  (`ai_usage.usage_date` uses the database date, so one hour a day can differ).
+- **Limits.** No processing duration (a receipt's `updated_at` moves with later edits), no
+  retention curves, no history older than the auth log keeps. The auth log itself holds e-mail
+  addresses and IPs (Supabase's, not ours); the function reads only counts from it.
+- The privacy page names the analysis. Seed: the local demo user now carries `demo: true` like
+  production, which the function needs to tell it apart.
+
+## 043 – About page redesign: five steps, calm surfaces, decisions as an accordion
+
+- **Diagram.** Replaces the animated six-node canvas of decision 039 (it read like every other
+  AI-generated flow diagram and was too technical for a lay reader). Now five steps in plain
+  language in two zones, "the AI may suggest" (hatched, dashed border) and "only code calculates"
+  (lime): the zone encodes the trust boundary, not a colour per component. Every card ends in a
+  receipt slip that shows the same example line (tomatoes) changing step by step. The numbers in
+  it are illustrative and the page says so. No animation, no database/Zod/Edge Function jargon
+  (those stay in the decisions section and the README).
+- **Equal-height cards** via grid rows (`auto auto 1fr auto`), so the slips line up at the bottom
+  whatever the text length. Below `lg` the steps stack and the arrows point down.
+- **Decisions** are `<details name="decision">`: exclusive, first one open, no JavaScript. Each
+  has a one-line summary; "what / why / limit" sit in three short blocks, the limit in the
+  warning colour. This keeps the full text (it is the point of the page) without a wall of text.
+- **Surfaces** (lime gradient with plus marks and contour rings, hatch, torn receipt edge) are
+  three `@utility` classes in `index.css`; the lime stays lime in dark mode, so its text colour is
+  fixed. Backgrounds are SVG data URIs, so no extra requests.
+- Jump links at the top are plain `#anchors` with `scroll-mt-24` for the sticky header.
