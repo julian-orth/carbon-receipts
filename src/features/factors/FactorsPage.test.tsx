@@ -94,6 +94,29 @@ describe('FactorsPage', () => {
     expect(screen.getByText('Kein Faktor passt zu „nichts“.')).toBeInTheDocument()
   })
 
+  it('shows when each source was captured', async () => {
+    vi.mocked(categoriesApi.fetchCategories).mockResolvedValue(data)
+    renderPage()
+    const sources = await screen.findByRole('region', { name: 'Quellen' })
+    expect(within(sources).getAllByText('7. November 2026')).toHaveLength(2)
+  })
+
+  it('filters by group chip, sorts by value and resets', async () => {
+    vi.mocked(categoriesApi.fetchCategories).mockResolvedValue(data)
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByRole('region', { name: 'Alle Faktoren' })
+
+    await user.click(screen.getByRole('button', { name: /Kraftstoff/ }))
+    expect(screen.getByText('1 von 4 Faktoren')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Filter zurücksetzen' }))
+    expect(screen.getByText('4 Faktoren in 4 Gruppen')).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Sortierung'), 'value-desc')
+    const list = screen.getByRole('list', { name: 'Alle Faktoren, sortiert' })
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Rindfleisch')
+  })
+
   it('warns when a factor has no source link', async () => {
     vi.mocked(categoriesApi.fetchCategories).mockResolvedValue([
       ...data,

@@ -510,3 +510,68 @@ email) and lock everyone else out. `secure_password_change` does not help: a fre
 accounts with `app_metadata.demo = true`; app_metadata is admin-only. An admin changes the password
 by clearing the flag in the same update. Auth answers the blocked request with a generic 500; the
 app has no password form, so no nicer message is needed.
+
+## 037 – Analysis on the page, not in a dialog; photo viewer
+
+Supersedes the dialog of 023/025. The flow had three screens for one result: an upload dialog,
+the analysis dialog with its drawn receipt, then the review page with the same lines again – and
+to compare the lines with the photo the user had to open it in a new tab.
+
+- **One page.** `ReviewPage` shows the analysis where the lines will appear (`LiveAnalysis`: status,
+  five steps, placeholder rows); when the last step has been seen (`REVEAL_MS`) the real, editable
+  lines replace it with one rise animation and the verdict ("Fertig! …") above them. The first line
+  that needs a look is already open. The photo sits beside it the whole time (scan line while the
+  receipt is read), so lines and photo can be compared without leaving the page. The drawn receipt
+  (`ReceiptPaper`) and its print/count-up pacing are gone; `usePacedStep` stays so fast server
+  steps remain visible.
+- **Upload dialog is small and short-lived.** It shows the photo going up and fades out over the
+  receipt page (`handingOver` → `endHandOver` in a layout effect of the page, fallback timeout), it
+  does not repeat the analysis. The local preview URL is bound to the receipt id and stands in for
+  the stored photo until its signed URL has loaded.
+- **Progress bars never move backwards.** `ProgressFill` starts at its mounted value instead of 0;
+  before, every remount (dialog hand-over) slid the bar back and forward again.
+- **Photo viewer.** The whole photo is a button ("Foto groß anzeigen"); the viewer fits the photo
+  to the screen, click/buttons/+/− zoom (100/200/300 %) around the clicked spot, drag or arrow keys
+  move, Escape closes, "In neuem Tab öffnen" stays as a secondary action.
+- Title and step hint animate only on change, not on mount. A failure fills the red line fully.
+
+## 038 – Data basis page: scope note, capture dates, filterable factor list
+
+- The page states up front that coverage is food and petrol/diesel only (no electricity, heating,
+  clothing, travel).
+- Each source shows "Erfasst am": the day its values were taken over by migration (ifeu and BAFU
+  2026-11-07, Nos Gestes Climat 2026-11-09). These are hard-coded in `factors-logic.ts` because
+  the values are never refreshed; it is deliberately not called "retrieved" since nothing is
+  re-fetched. Add a date when a new source is migrated.
+- The factor list has search, group and source chips (AND across criteria) and sorting (group,
+  name, value). Value sorting compares raw numbers, so per-piece factors (eggs, ready meals) are
+  not normalised to kg.
+
+## 039 – "Über dieses Projekt": public page for readers of the portfolio
+
+- `/ueber` is outside `RequireAuth` and linked from the footer, not the main navigation: it is for
+  people looking at the project (recruiters), not for app users.
+- Written in the first person and German like the rest of the app. Every decision card has a
+  "Grenze" (what it cost), the app's gaps are listed, and the AI accuracy is named as not measured
+  yet (decision 034) instead of showing numbers.
+- The pipeline diagram is HTML plus one decorative SVG, not an image: it follows the theme and the
+  text is real text. Desktop: six nodes on a 1000 x 740 canvas in four zones (app, AI, code, app)
+  joined by animated dashed links with a moving dot, the AI/code boundary as the elbow link;
+  Postgres as a bar underneath. Phone: the same nodes stacked, with animated connectors and zone
+  labels in between. Motion is off with `prefers-reduced-motion`. An earlier six-column version
+  was too cramped, a plain card stack too flat.
+- Author line (name, julianorth.de) in the header. `ScrollRestoration` in the root layout: a new
+  page starts at the top, back/forward restores the old position (e2e: `navigation.spec.ts`).
+- Test counts are rounded ("400+", "~100") so the page does not go stale with every new test.
+
+## 040 – Receipt list grouped by month
+
+- Finished receipts are grouped by month of purchase (`grouping.ts`, pure and tested): newest
+  month first, newest receipt first within a month. A receipt without a purchase date counts for
+  its upload month. Month is the right unit because the dashboard, the goal and the trend are
+  monthly too; days would give one-item groups, years one huge group.
+- Each month is a disclosure with its receipt count and the CO₂e sum of the receipts that are
+  already calculated. The current and the previous month start open, older months folded, so the
+  list stays about two screens long after a year. A list of up to 8 receipts is shown completely.
+- "In Arbeit" stays a separate block above: a receipt being analysed is not a month yet.
+- Limit: the open/closed state is per visit, not remembered; there is no "expand all".

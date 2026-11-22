@@ -1,98 +1,123 @@
-import { FolderOpen, RotateCcw } from 'lucide-react'
+import { Check, FolderOpen, ImageUp, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
-import type { EmissionCategory } from '@/features/categories/categories'
-import { ProgressPanel } from './components/ProgressPanel'
-import { ReceiptPaper } from './components/ReceiptPaper'
-import { STEP, STEPS } from './steps'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { cn } from '@/lib/utils'
+import { ProgressFill } from './components/ProgressFill'
+import { UPLOAD_CREEP_MS } from './timing'
 
-const NO_CATEGORIES: ReadonlyMap<string, EmissionCategory> = new Map()
+type UploadPhase = 'uploading' | 'uploaded' | 'failed'
 
 type UploadProgressDialogProps = {
+  open: boolean
   fileName: string
   /** Object URL of the chosen photo (owned and revoked by the caller). */
   previewUrl: string | null
-  failed: boolean
+  phase: UploadPhase
   onRetry: () => void
   onChooseOther: () => void
   onOpenChange: (open: boolean) => void
 }
 
+const TITLE: Record<UploadPhase, string> = {
+  uploading: 'Foto wird hochgeladen …',
+  uploaded: 'Hochgeladen',
+  failed: 'Upload fehlgeschlagen',
+}
+
 /**
- * Opens the moment a file is chosen – step one, the upload, runs here. When the receipt
- * exists, its page takes over with the same dialog (without a second entrance animation).
+ * Small and short-lived: opens the moment a file is chosen, shows the photo going up and
+ * fades out over the receipt's page, where the analysis continues in place.
  */
 export function UploadProgressDialog({
+  open,
   fileName,
   previewUrl,
-  failed,
+  phase,
   onRetry,
   onChooseOther,
   onOpenChange,
 }: UploadProgressDialogProps) {
+  const failed = phase === 'failed'
   return (
-    <Dialog open onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        closeLabel="Schließen"
-        className="sm:max-w-5xl md:h-[min(90svh,46rem)]"
+        closeLabel={failed ? 'Schließen' : 'Schließen, der Upload läuft weiter'}
+        className="sm:max-w-md"
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           const content = event.currentTarget
           if (content instanceof HTMLElement) content.focus()
         }}
       >
-        <ProgressPanel
-          step={STEP.upload}
-          failed={failed}
-          waiting={false}
-          title={failed ? 'Upload fehlgeschlagen' : `${STEPS[STEP.upload].activity} …`}
-          description={
-            failed
-              ? 'Das Foto konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.'
-              : 'Du kannst zusehen oder das Fenster schließen – die Analyse läuft weiter.'
-          }
-          fileName={fileName}
-          paper={
-            <ReceiptPaper
-              step={STEP.upload}
-              failed={false}
-              merchant={null}
-              purchasedAt={null}
-              lines={null}
-              categoriesById={NO_CATEGORIES}
-              totalKg={0}
-              photoUrl={previewUrl}
-            />
-          }
-          actions={
-            failed ? (
-              <>
-                <Button
-                  variant="outline"
-                  size="lg"
-                  onClick={onChooseOther}
-                  className="max-sm:flex-1"
-                >
-                  <FolderOpen aria-hidden />
-                  Andere Datei
-                </Button>
-                <Button size="lg" onClick={onRetry} className="max-sm:flex-1">
-                  <RotateCcw aria-hidden />
-                  Erneut versuchen
-                </Button>
-              </>
+        <div className="flex items-center gap-4 py-5 pr-14 pl-5">
+          <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border bg-paper">
+            {previewUrl ? (
+              <img src={previewUrl} alt="" className="size-full object-cover" />
             ) : (
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => onOpenChange(false)}
-                className="max-sm:flex-1"
+              <ImageUp aria-hidden className="m-auto mt-7 size-6 text-paper-muted" />
+            )}
+            {phase === 'uploaded' && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 grid place-items-center bg-success/80 text-success-foreground"
               >
-                Im Hintergrund weiter
+                <Check className="size-6 animate-pop" strokeWidth={2.5} />
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1 space-y-1">
+            <DialogTitle
+              className={cn('text-base leading-snug font-semibold', failed && 'text-destructive')}
+            >
+              {TITLE[phase]}
+            </DialogTitle>
+            <p className="truncate text-xs text-muted-foreground">{fileName}</p>
+            <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
+              {failed
+                ? 'Das Foto konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.'
+                : 'Gleich siehst du auf der Belegseite, wie dein Bon gelesen wird.'}
+            </DialogDescription>
+          </div>
+        </div>
+
+        <div aria-hidden="true" className="relative h-1 shrink-0 overflow-hidden bg-border/70">
+          <ProgressFill
+            value={phase === 'uploading' ? 0 : 1}
+            creepTo={phase === 'uploading' ? 0.9 : undefined}
+            creepMs={UPLOAD_CREEP_MS}
+            className={cn(
+              'transition-colors duration-300',
+              failed ? 'bg-destructive' : phase === 'uploaded' ? 'bg-success' : 'bg-primary',
+            )}
+          />
+        </div>
+
+        <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 bg-card px-5 py-3.5">
+          {failed ? (
+            <>
+              <Button variant="outline" onClick={onChooseOther} className="max-sm:flex-1">
+                <FolderOpen aria-hidden />
+                Andere Datei
               </Button>
-            )
-          }
-        />
+              <Button onClick={onRetry} className="max-sm:flex-1">
+                <RotateCcw aria-hidden />
+                Erneut versuchen
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={phase === 'uploaded'}
+              className="max-sm:flex-1"
+            >
+              Im Hintergrund weiter
+            </Button>
+          )}
+        </footer>
+        <p className="sr-only" aria-live="polite">
+          {TITLE[phase]}
+        </p>
       </DialogContent>
     </Dialog>
   )

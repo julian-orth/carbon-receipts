@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, ScrollRestoration } from 'react-router'
 import { BrandMark } from '@/components/BrandMark'
 import { AiQuotaBadge } from '@/features/account/components/AiQuotaBadge'
 import { useAuth } from '@/features/auth/auth-context'
@@ -10,6 +10,7 @@ import { MainNav } from './MainNav'
 import { ThemeToggle } from './ThemeToggle'
 
 const FOOTER_LINKS = [
+  { to: '/ueber', label: 'Über das Projekt' },
   { to: '/datenschutz', label: 'Datenschutz' },
   { to: '/impressum', label: 'Impressum' },
 ]
@@ -69,6 +70,8 @@ export function RootLayout() {
             ))}
           </ul>
         </footer>
+        {/* A new page starts at the top; back/forward restores the old position. */}
+        <ScrollRestoration />
         {auth.status === 'authenticated' && <ProcessingDock userId={auth.user.id} />}
       </div>
     </UploadFlowProvider>

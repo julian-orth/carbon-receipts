@@ -17,20 +17,19 @@ test('magic link → upload → AI extraction → review → dashboard', async (
     .getByLabel(/Foto auswählen/)
     .setInputFiles(path.join(import.meta.dirname, 'fixtures/receipt.jpg'))
 
-  // The receipt page opens with the analysis in a dialog: every step, then the result.
+  // The receipt page opens and shows the analysis in place: every step, then the lines.
   await expect(page).toHaveURL(/\/receipts\/[0-9a-f-]+$/)
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('list', { name: 'Verarbeitungsschritte' })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Verarbeitungsschritte' })).toBeVisible()
+  // The photo stays beside it; a click opens it large.
+  await page.getByRole('button', { name: 'Foto groß anzeigen' }).click()
+  const viewer = page.getByRole('dialog', { name: 'Foto des Belegs' })
+  await expect(viewer).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(viewer).toBeHidden()
   // The mock receipt has an item without amount, so it asks for a look.
-  await expect(dialog.getByRole('heading', { name: /deinen Blick/ })).toBeVisible({
+  await expect(page.getByText(/Fertig! .* deinen Blick/).first()).toBeVisible({
     timeout: 20_000,
   })
-  const dialogAxe = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
-    .analyze()
-  expect(dialogAxe.violations.map((v) => v.id)).toEqual([])
-  await dialog.getByRole('button', { name: /Positionen prüfen/ }).click()
-  await expect(dialog).toBeHidden()
 
   // Same page, now the review: lines in receipt order, one editor open at a time.
   await expect(page.getByRole('heading', { level: 1, name: 'Beispielmarkt' })).toBeVisible()

@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '@/features/auth/auth-context'
 import {
   deleteAccount,
   fetchAiUsageToday,
@@ -14,12 +15,15 @@ const accountKeys = {
   usage: () => [...accountKeys.all, 'usage'] as const,
 }
 
+// Both read the signed-in user's rows; without a session the request would only 401.
 export function useProfile() {
-  return useQuery({ queryKey: accountKeys.profile(), queryFn: fetchProfile })
+  const signedIn = useAuth().status === 'authenticated'
+  return useQuery({ queryKey: accountKeys.profile(), queryFn: fetchProfile, enabled: signedIn })
 }
 
 export function useAiUsageToday() {
-  return useQuery({ queryKey: accountKeys.usage(), queryFn: fetchAiUsageToday })
+  const signedIn = useAuth().status === 'authenticated'
+  return useQuery({ queryKey: accountKeys.usage(), queryFn: fetchAiUsageToday, enabled: signedIn })
 }
 
 /** Marks today's usage stale, e.g. after an analysis started (it consumes the quota). */
