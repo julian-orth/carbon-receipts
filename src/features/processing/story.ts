@@ -31,11 +31,11 @@ export function buildStory(input: StoryInput): Story {
     return summary.attention === 0
       ? {
           title: 'Fertig! Alles sieht plausibel aus.',
-          description: `${plural(summary.count, 'Position', 'Positionen')} erkannt. Schau trotzdem kurz drüber, dann zählt der Beleg in deiner Übersicht.`,
+          description: `${plural(summary.count, 'Position', 'Positionen')} erkannt. Vergleich sie kurz mit dem Foto und bestätige den Beleg, dann zählt er in deiner Übersicht.`,
         }
       : {
           title: `Fertig! ${plural(summary.attention, 'Position braucht', 'Positionen brauchen')} deinen Blick.`,
-          description: `${plural(summary.count, 'Position', 'Positionen')} erkannt. Die markierten Zeilen konnten nicht sicher zugeordnet werden – ein kurzer Blick genügt.`,
+          description: `${plural(summary.count, 'Position', 'Positionen')} erkannt. Die markierten konnten nicht sicher zugeordnet werden – die erste ist schon geöffnet.`,
         }
   }
   if (input.waiting) {
@@ -46,6 +46,7 @@ export function buildStory(input: StoryInput): Story {
   }
   return {
     title: `${STEPS[input.step]?.activity ?? 'Bon wird gelesen'} …`,
-    description: 'Du kannst zusehen oder das Fenster schließen – die Analyse läuft weiter.',
+    description:
+      'Die Positionen erscheinen gleich hier. Du kannst die Seite auch verlassen, die Analyse läuft weiter.',
   }
 }

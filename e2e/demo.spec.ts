@@ -40,6 +40,8 @@ test('demo: the receipt waiting for review flags uncertain items', async ({ page
 
   await expect(page.getByRole('heading', { level: 1, name: 'Wochenmarkt' })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Zu prüfen\s*2$/ })).toBeVisible()
+  // The review opens the first uncertain line (the oat drink); open the salmon line itself.
+  await page.getByRole('button', { name: /Wildlachs geräuchert/ }).click()
   const salmon = page.getByRole('form', { name: 'Wildlachs geräuchert' })
   await expect(salmon.getByText('Kein CO₂-Wert: Menge fehlt')).toBeVisible()
 

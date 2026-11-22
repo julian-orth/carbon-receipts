@@ -1,26 +1,18 @@
-import {
-  ArrowLeft,
-  Camera,
-  CheckCheck,
-  ExternalLink,
-  ImageOff,
-  Info,
-  PartyPopper,
-  Play,
-} from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, CheckCheck, Info, PartyPopper, Sparkles } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useEmissionCategories } from '@/features/categories/categories'
-import { MiniSteps } from '@/features/processing/components/MiniSteps'
-import { ProcessingDialog } from '@/features/processing/ProcessingDialog'
-import { isFromUpload, serverStepIndex, STEPS } from '@/features/processing/steps'
-import { ManualEntryForFailedButton } from '@/features/receipts/components/ManualEntryButtons'
+import { LiveAnalysis } from '@/features/processing/components/LiveAnalysis'
+import { summarize } from '@/features/processing/progress'
+import { isFromUpload, STEP } from '@/features/processing/steps'
+import { buildStory, type Story } from '@/features/processing/story'
+import { useAnalysisProgress } from '@/features/processing/use-analysis-progress'
 import { ReceiptStatusBadge } from '@/features/receipts/components/ReceiptStatusBadge'
-import { failureHelp, noteHelp } from '@/features/receipts/failure'
+import { noteHelp } from '@/features/receipts/failure'
 import { useReceipts } from '@/features/receipts/queries'
 import type { Receipt } from '@/features/receipts/types'
 import { useUploadFlow } from '@/features/receipts/upload/upload-flow-context'
@@ -33,6 +25,7 @@ import { AddItemForm } from './components/AddItemForm'
 import { DuplicateNotice } from './components/DuplicateNotice'
 import { LineItemRow, type SaveResult } from './components/LineItemRow'
 import { ReceiptDetailsEditor } from './components/ReceiptDetailsEditor'
+import { ReceiptPhoto } from './components/ReceiptPhoto'
 import { useConfirmReceipt, useLineItems, useReceiptImage } from './queries'
 import { attentionReasons, type LineItem } from './review-logic'
 
@@ -85,8 +78,9 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
 }
 
 /**
- * One page per receipt: while it is analysed, the progress runs in a dialog on top;
- * afterwards the same page is where the result is checked and corrected.
+ * One page per receipt, from the first second of its analysis to the confirmed result: the
+ * progress runs where the lines will appear, the photo stays beside them, and when the
+ * analysis is done the lines simply take the progress's place.
  */
 function ReceiptView({ receipt }: { receipt: Receipt }) {
   const location = useLocation()
@@ -95,20 +89,39 @@ function ReceiptView({ receipt }: { receipt: Receipt }) {
   const items = useLineItems(receipt.id, { enabled: complete })
   const categories = useEmissionCategories()
   const image = useReceiptImage(receipt.file_path)
+  const upload = useUploadFlow()
   // Watching starts with the upload or when the page opens on an unfinished receipt;
-  // a receipt that was finished before is shown without the dialog.
+  // a receipt that was finished before is shown right away, without replaying anything.
   const [watching] = useState(() => fromUpload || !isComplete(receipt))
-  const [dismissed, setDismissed] = useState(false)
-  const dialogOpen = watching && !dismissed
+  const progress = useAnalysisProgress(receipt, {
+    itemsSettled: items.isSuccess || items.isError,
+    fromUpload,
+  })
+  const showResult = complete && (!watching || progress.revealed)
 
-  const categoriesById = useMemo(
-    () => new Map((categories.data ?? []).map((category) => [category.id, category])),
-    [categories.data],
-  )
+  // The upload dialog fades out over this page, which already shows the same photo.
+  useLayoutEffect(() => {
+    if (fromUpload) upload.endHandOver()
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, [])
+
   const manual = receipt.file_path === null
   const title =
     receipt.merchant ?? receipt.original_filename ?? (manual ? 'Von Hand erfasst' : 'Beleg')
   const itemsReady = complete && items.isSuccess && categories.isSuccess
+  const summary = useMemo(() => (items.data ? summarize(items.data) : null), [items.data])
+  const story = buildStory({
+    step: progress.step,
+    failed: progress.failed,
+    done: progress.done,
+    waiting: progress.waiting,
+    error: receipt.error,
+    errorCode: receipt.error_code,
+    summary,
+  })
+  // The photo just chosen is on screen at once; the stored one would first need a signed URL.
+  const localPhoto =
+    fromUpload && upload.preview?.receiptId === receipt.id ? upload.preview.url : null
 
   return (
     <div className="space-y-6">
@@ -127,20 +140,27 @@ function ReceiptView({ receipt }: { receipt: Receipt }) {
         )}
       >
         <div className="min-w-0 space-y-6">
-          <ReceiptHeader receipt={receipt} title={title} items={itemsReady ? items.data : null} />
-          {complete && <ReceiptDetailsEditor key={receipt.updated_at} receipt={receipt} />}
-          {complete && <DuplicateNotice receipt={receipt} />}
-          {!complete ? (
-            <AnalysisPlaceholder receipt={receipt} onShowProgress={() => setDismissed(false)} />
+          <ReceiptHeader
+            receipt={receipt}
+            title={title}
+            items={showResult && itemsReady ? items.data : null}
+          />
+          {!showResult ? (
+            <LiveAnalysis receipt={receipt} progress={progress} story={story} />
           ) : items.isError || categories.isError ? (
             <LoadError onRetry={() => void Promise.all([items.refetch(), categories.refetch()])} />
           ) : itemsReady ? (
-            <ItemEditor
-              receipt={receipt}
-              items={items.data}
-              categories={categories.data}
-              animate={watching}
-            />
+            <div className={cn('space-y-6', watching && 'animate-rise')}>
+              {watching && receipt.status === 'review' && <ResultNote story={story} />}
+              <ReceiptDetailsEditor key={receipt.updated_at} receipt={receipt} />
+              <DuplicateNotice receipt={receipt} />
+              <ItemEditor
+                receipt={receipt}
+                items={items.data}
+                categories={categories.data}
+                animate={watching}
+              />
+            </div>
           ) : (
             <output aria-label="Positionen werden geladen" className="block space-y-3">
               {[0, 1, 2, 3].map((index) => (
@@ -152,30 +172,38 @@ function ReceiptView({ receipt }: { receipt: Receipt }) {
 
         {!manual && (
           <aside aria-label="Foto des Belegs" className="lg:sticky lg:top-20">
-            <PhotoPanel
-              path={receipt.file_path}
-              url={image.data ?? null}
+            <ReceiptPhoto
+              url={localPhoto ?? image.data ?? null}
+              storedUrl={image.data ?? null}
               loading={image.isPending}
               error={image.isError}
+              scanning={
+                !showResult && !progress.failed && progress.step === STEP.read && !progress.waiting
+              }
             />
           </aside>
         )}
       </div>
 
+      {/* Outlives the swap from progress to result, so every change is announced once. */}
       {watching && (
-        <ProcessingDialog
-          receipt={receipt}
-          items={complete && items.isSuccess ? items.data : null}
-          itemsSettled={items.isSuccess || items.isError}
-          itemsError={items.isError}
-          onRetryItems={() => void items.refetch()}
-          categoriesById={categoriesById}
-          imageUrl={image.data ?? null}
-          fromUpload={fromUpload}
-          open={dialogOpen}
-          onOpenChange={(open) => setDismissed(!open)}
-        />
+        <p className="sr-only" aria-live="polite">
+          {story.title}
+        </p>
       )}
+    </div>
+  )
+}
+
+/** The analysis's verdict, once, above the lines it is about. */
+function ResultNote({ story }: { story: Story }) {
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border border-success/30 bg-success-soft px-4 py-3.5">
+      <Sparkles aria-hidden className="mt-0.5 size-5 shrink-0 text-success" />
+      <div className="min-w-0 space-y-0.5">
+        <p className="font-medium">{story.title}</p>
+        <p className="text-sm text-muted-foreground">{story.description}</p>
+      </div>
     </div>
   )
 }
@@ -201,7 +229,7 @@ function ReceiptHeader({
         </p>
       </div>
       {items && total !== null && (
-        <div className="flex items-end gap-6">
+        <div className="flex animate-rise items-end gap-6">
           <div className="min-w-32">
             <p className="text-xs text-muted-foreground">{`${ok} von ${items.length} geprüft`}</p>
             <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border">
@@ -218,109 +246,6 @@ function ReceiptHeader({
         </div>
       )}
     </header>
-  )
-}
-
-function AnalysisPlaceholder({
-  receipt,
-  onShowProgress,
-}: {
-  receipt: Receipt
-  onShowProgress: () => void
-}) {
-  const step = serverStepIndex(receipt)
-  const failed = receipt.status === 'failed'
-  const help = failureHelp(receipt.error_code)
-  const { openPicker } = useUploadFlow()
-  return (
-    <section
-      aria-labelledby="analysis-title"
-      className="flex flex-col gap-4 rounded-2xl border border-dashed bg-card p-6"
-    >
-      <div className="space-y-1">
-        <h2 id="analysis-title" className="text-lg font-semibold">
-          {failed
-            ? help.title
-            : receipt.status === 'pending'
-              ? 'Wartet auf die Analyse'
-              : `Wird analysiert: ${STEPS[step]?.label ?? 'Bon lesen'}`}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {failed
-            ? (receipt.error ?? 'Dein Foto ist gespeichert, du kannst es erneut versuchen.')
-            : 'Die Positionen erscheinen hier, sobald die Analyse fertig ist.'}
-        </p>
-        {failed && (
-          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-            {help.tips.map((tip) => (
-              <li key={tip}>{tip}</li>
-            ))}
-          </ul>
-        )}
-      </div>
-      {!failed && <MiniSteps step={step} running={receipt.status === 'processing'} />}
-      <div className="flex flex-wrap gap-2">
-        {failed && help.canUploadNew && (
-          <Button onClick={openPicker}>
-            <Camera aria-hidden />
-            Neues Foto hochladen
-          </Button>
-        )}
-        <Button variant="outline" onClick={onShowProgress}>
-          {failed && help.canRetry ? <Play aria-hidden /> : null}
-          {failed
-            ? help.canRetry
-              ? 'Details & neuer Versuch'
-              : 'Details'
-            : 'Fortschritt anzeigen'}
-        </Button>
-        {failed && <ManualEntryForFailedButton receiptId={receipt.id} />}
-      </div>
-    </section>
-  )
-}
-
-function PhotoPanel({
-  path,
-  url,
-  loading,
-  error,
-}: {
-  path: string | null
-  url: string | null
-  loading: boolean
-  error: boolean
-}) {
-  if (path === null || error) {
-    return (
-      <div className="flex h-48 flex-col items-center justify-center gap-2 rounded-2xl border text-sm text-muted-foreground">
-        <ImageOff aria-hidden className="size-6" />
-        Foto nicht verfügbar
-      </div>
-    )
-  }
-  if (loading || url === null) return <Skeleton className="aspect-[3/4] w-full rounded-2xl" />
-  return (
-    <figure className="m-0 overflow-hidden rounded-2xl border bg-card">
-      <img
-        src={url}
-        alt="Foto des Kassenbons"
-        decoding="async"
-        className="max-h-[50svh] w-full bg-paper object-contain lg:max-h-[calc(100svh-10rem)]"
-      />
-      <figcaption className="flex items-center justify-between gap-2 border-t px-3 py-2 text-xs text-muted-foreground">
-        Originalfoto zum Vergleich
-        <a
-          href={url}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded font-medium text-foreground underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          Groß öffnen <ExternalLink aria-hidden className="size-3.5" />
-          <span className="sr-only">(neuer Tab)</span>
-        </a>
-      </figcaption>
-    </figure>
   )
 }
 

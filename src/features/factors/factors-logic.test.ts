@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { GROUP_LABEL, type EmissionCategory } from '@/features/categories/categories'
-import { factorsToCsv, filterFactors, groupFactors, summarizeSources } from './factors-logic'
+import {
+  applyFactorFilters,
+  factorsToCsv,
+  filterFactors,
+  groupFactors,
+  sortFactors,
+  summarizeSources,
+} from './factors-logic'
 
 const IFEU = 'https://www.ifeu.de/x.pdf'
 const BAFU = 'https://www.bafu.admin.ch/y.pdf'
@@ -100,7 +107,9 @@ describe('summarizeSources', () => {
       factor('a', 'A', 'other', { source_url: null }),
       factor('b', 'B', 'other', { source_url: 'https://example.org/z' }),
     ])
-    expect(result).toEqual([{ url: 'https://example.org/z', count: 1, name: 'example.org' }])
+    expect(result).toEqual([
+      { url: 'https://example.org/z', count: 1, capturedOn: null, name: 'example.org' },
+    ])
   })
 })
 
@@ -118,5 +127,33 @@ describe('factorsToCsv', () => {
     expect(csv).toContain(
       'q,"Käse, ""würzig""",Milchprodukte & Eier,kg,5.7,"ifeu 2020, Käse, ""würzig""",\r\n',
     )
+  })
+})
+
+describe('applyFactorFilters and sortFactors', () => {
+  const list = [
+    factor('beef', 'Rindfleisch', 'meat_fish', { co2e_per_unit: 13.6 }),
+    factor('apples', 'Äpfel', 'fruit_vegetables', { co2e_per_unit: 0.3 }),
+    factor('diesel', 'Diesel', 'fuel', { co2e_per_unit: 2.62, source_url: 'https://b.example/y' }),
+  ]
+
+  it('combines query, group and source', () => {
+    const none = { query: '', groups: new Set<string>(), sourceUrl: null }
+    expect(applyFactorFilters(list, none)).toHaveLength(3)
+    expect(
+      applyFactorFilters(list, { ...none, groups: new Set(['fuel', 'meat_fish']) }),
+    ).toHaveLength(2)
+    expect(
+      applyFactorFilters(list, { ...none, sourceUrl: 'https://b.example/y' }).map((f) => f.slug),
+    ).toEqual(['diesel'])
+    expect(applyFactorFilters(list, { ...none, query: 'rind', groups: new Set(['fuel']) })).toEqual(
+      [],
+    )
+  })
+
+  it('sorts by name and by value in both directions', () => {
+    expect(sortFactors(list, 'name').map((f) => f.slug)).toEqual(['apples', 'diesel', 'beef'])
+    expect(sortFactors(list, 'value-asc').map((f) => f.slug)).toEqual(['apples', 'diesel', 'beef'])
+    expect(sortFactors(list, 'value-desc').map((f) => f.slug)).toEqual(['beef', 'diesel', 'apples'])
   })
 })

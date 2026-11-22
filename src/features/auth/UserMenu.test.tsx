@@ -6,7 +6,7 @@ import * as accountApi from '@/features/account/api'
 import * as dashboardApi from '@/features/dashboard/api'
 import * as categoriesApi from '@/features/categories/api'
 import { supabase } from '@/lib/supabase'
-import { authenticated } from '@/test/auth'
+import { authenticated, unauthenticated } from '@/test/auth'
 import { renderRoutes } from '@/test/render'
 
 vi.mock('@/features/account/api')
@@ -106,6 +106,14 @@ describe('UserMenu', () => {
     await user.click(await screen.findByRole('button', { name: /Konto-Menü/ }))
     await user.click(await screen.findByRole('menuitem', { name: 'Abmelden' }))
     expect(signOut).toHaveBeenCalled()
+  })
+
+  it('does not fetch the profile while signed out', async () => {
+    renderRoutes(routes, { initialPath: '/datenschutz', auth: unauthenticated })
+    await screen.findByRole('navigation', { name: 'Hauptnavigation' })
+    expect(screen.queryByRole('button', { name: /Konto-Menü/ })).not.toBeInTheDocument()
+    expect(accountApi.fetchProfile).not.toHaveBeenCalled()
+    expect(accountApi.fetchAiUsageToday).not.toHaveBeenCalled()
   })
 
   it('has the upload button in the header on every page', async () => {

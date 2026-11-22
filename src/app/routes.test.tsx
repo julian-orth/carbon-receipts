@@ -32,6 +32,13 @@ describe('routes', () => {
     expect(await screen.findByRole('status', { name: 'Sitzung wird geprüft' })).toBeInTheDocument()
   })
 
+  it('shows the project page without a login', async () => {
+    renderRoutes(routes, { initialPath: '/ueber', auth: unauthenticated })
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Über dieses Projekt' }, LAZY_ROUTE),
+    ).toBeInTheDocument()
+  })
+
   it('shows the legal pages without a login', async () => {
     renderRoutes(routes, { initialPath: '/impressum', auth: unauthenticated })
     expect(

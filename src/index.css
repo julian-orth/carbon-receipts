@@ -283,6 +283,7 @@
   --animate-float: float 4s ease-in-out infinite;
   --animate-flash: flash 1.2s ease-out both;
   --animate-grow: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-flow: flow 1.1s linear infinite;
 
   @keyframes rise {
     from {
@@ -348,6 +349,12 @@
     }
     50% {
       transform: translateY(-6px) rotate(-1deg);
+    }
+  }
+  /* Dashed connector lines that move in the direction of the data (dash 6 + gap 6). */
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -12;
     }
   }
   @keyframes grow {

@@ -33,6 +33,15 @@ function deferred<T>() {
   return { promise, resolve: (value: T) => handle.resolve?.(value) }
 }
 
+const dated = (prefix: string, month: string, count: number) =>
+  Array.from({ length: count }, (_, i) =>
+    receiptFixture({
+      merchant: `${prefix} ${i}`,
+      status: 'done',
+      purchased_at: `2026-${month}-0${i + 1}`,
+    }),
+  )
+
 describe('ReceiptsPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
@@ -69,7 +78,7 @@ describe('ReceiptsPage', () => {
       expect.stringMatching(/^\/receipts\/[^/]+$/),
     )
 
-    const list = screen.getByRole('list', { name: 'Deine Belege' })
+    const list = screen.getByRole('list', { name: 'November 2026' })
     const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(1)
     expect(items[0]).toHaveTextContent(/Edeka.*Bitte prüfen/)
@@ -83,10 +92,35 @@ describe('ReceiptsPage', () => {
     )
     renderPage()
 
-    const list = await screen.findByRole('list', { name: 'Deine Belege' })
+    const list = await screen.findByRole('list', { name: 'November 2026' })
     const item = within(list).getByRole('listitem')
     expect(await within(item).findByText('9,28 kg')).toBeInTheDocument()
     expect(item).toHaveTextContent('6 Positionen')
+  })
+
+  it('groups finished receipts by month and folds old months of a long list', async () => {
+    mockedApi.fetchReceipts.mockResolvedValue([
+      ...dated('Neu', '11', 4),
+      ...dated('Mittel', '10', 3),
+      ...dated('Alt', '03', 3),
+    ])
+    const user = userEvent.setup()
+    renderPage()
+
+    const november = await screen.findByRole('button', { name: /November 2026/ })
+    const march = screen.getByRole('button', { name: /März 2026/ })
+    expect(november).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: /Oktober 2026/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(march).toHaveAttribute('aria-expanded', 'false')
+    expect(march).toHaveTextContent('3 Belege')
+
+    await user.click(march)
+    expect(march).toHaveAttribute('aria-expanded', 'true')
+    const list = screen.getByRole('list', { name: 'März 2026' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3)
   })
 
   it('shows an empty state', async () => {
@@ -119,9 +153,8 @@ describe('ReceiptsPage', () => {
     const file = jpeg()
     await user.upload(screen.getByLabelText(/Foto auswählen/), file)
 
-    // The progress dialog is there before the upload has finished.
-    const dialog = await screen.findByRole('dialog', { name: 'Beleg analysieren' })
-    expect(within(dialog).getByRole('heading', { name: 'Foto wird hochgeladen …' })).toBeVisible()
+    // The upload dialog is there before the upload has finished.
+    expect(await screen.findByRole('dialog', { name: 'Foto wird hochgeladen …' })).toBeVisible()
     upload.resolve({ receipt, processingStarted: true })
     await waitFor(() =>
       expect(mockedApi.uploadReceipt).toHaveBeenCalledWith(
@@ -157,8 +190,7 @@ describe('ReceiptsPage', () => {
 
     await user.upload(screen.getByLabelText(/Foto auswählen/), jpeg())
 
-    const dialog = await screen.findByRole('dialog', { name: 'Beleg analysieren' })
-    await within(dialog).findByRole('heading', { name: 'Upload fehlgeschlagen' })
+    const dialog = await screen.findByRole('dialog', { name: 'Upload fehlgeschlagen' })
     mockedApi.uploadReceipt.mockResolvedValue({
       receipt: receiptFixture({ status: 'processing' }),
       processingStarted: true,

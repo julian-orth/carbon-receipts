@@ -1,16 +1,25 @@
-import { ArrowRight, Camera, Play, Receipt as ReceiptIcon, RotateCcw } from 'lucide-react'
-import type { ReactNode } from 'react'
+import {
+  ArrowRight,
+  Camera,
+  ChevronDown,
+  Play,
+  Receipt as ReceiptIcon,
+  RotateCcw,
+} from 'lucide-react'
+import { type ReactNode, useId, useState } from 'react'
 import { Link } from 'react-router'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { MiniSteps } from '@/features/processing/components/MiniSteps'
 import { formatKg, serverStepIndex, STEPS } from '@/features/processing/steps'
+import { cn } from '@/lib/utils'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useNow } from '@/lib/use-now'
 import type { ReceiptTotal } from '../api'
 import { useReceipts, useReceiptTotals, useRetryReceipt, useStartProcessing } from '../queries'
 import { failureHelp } from '../failure'
+import { groupReceiptsByMonth, isMonthOpenByDefault, type ReceiptMonth } from '../grouping'
 import { canStartProcessing } from '../status'
 import { useUploadFlow } from '../upload/upload-flow-context'
 import type { Receipt } from '../types'
@@ -75,6 +84,7 @@ export function ReceiptList() {
 
   const active = receipts.data.filter(isInProgress)
   const finished = receipts.data.filter((receipt) => !isInProgress(receipt))
+  const months = groupReceiptsByMonth(finished, totals.data)
   const maxKg = Math.max(0.001, ...finished.map((r) => totals.data?.get(r.id)?.co2eKg ?? 0))
 
   return (
@@ -116,22 +126,86 @@ export function ReceiptList() {
             Sobald die Analyse fertig ist, erscheint dein Beleg hier.
           </p>
         ) : (
-          <ul
-            aria-labelledby="receipts-list-title"
-            className="divide-y overflow-hidden rounded-2xl border bg-card"
-          >
-            {finished.map((receipt) => (
-              <ReceiptListItem
-                key={receipt.id}
-                receipt={receipt}
-                total={totals.data?.get(receipt.id) ?? null}
+          <div className="space-y-3">
+            {months.map((month) => (
+              <MonthGroup
+                key={month.key}
+                month={month}
+                defaultOpen={isMonthOpenByDefault(month, months)}
+                totals={totals.data}
                 maxKg={maxKg}
               />
             ))}
-          </ul>
+          </div>
         )}
       </section>
     </>
+  )
+}
+
+function MonthGroup({
+  month,
+  defaultOpen,
+  totals,
+  maxKg,
+}: {
+  month: ReceiptMonth
+  defaultOpen: boolean
+  totals: ReadonlyMap<string, ReceiptTotal> | undefined
+  maxKg: number
+}) {
+  const [toggled, setToggled] = useState<boolean | null>(null)
+  const open = toggled ?? defaultOpen
+  const id = useId()
+  const titleId = `${id}-title`
+  const panelId = `${id}-panel`
+
+  return (
+    <section className="overflow-hidden rounded-2xl border bg-card">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setToggled(!open)}
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset sm:px-6"
+        >
+          <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <span id={titleId} className="font-semibold tracking-tight">
+              {month.label}
+            </span>
+            {month.hint && (
+              <span className="rounded-full bg-brand/40 px-2 py-0.5 text-xs font-medium text-foreground dark:bg-brand/20 dark:text-brand">
+                {month.hint}
+              </span>
+            )}
+          </span>
+          <span className="font-mono text-xs text-muted-foreground">
+            {month.receipts.length} {month.receipts.length === 1 ? 'Beleg' : 'Belege'}
+            {month.co2eKg !== null && <> · {formatKg(month.co2eKg)} kg CO₂e</>}
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'size-4 shrink-0 text-muted-foreground transition-transform',
+              open && 'rotate-180',
+            )}
+          />
+        </button>
+      </h3>
+      <div id={panelId} hidden={!open}>
+        <ul aria-labelledby={titleId} className="divide-y border-t">
+          {month.receipts.map((receipt) => (
+            <ReceiptListItem
+              key={receipt.id}
+              receipt={receipt}
+              total={totals?.get(receipt.id) ?? null}
+              maxKg={maxKg}
+            />
+          ))}
+        </ul>
+      </div>
+    </section>
   )
 }
 

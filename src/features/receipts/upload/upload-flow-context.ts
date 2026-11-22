@@ -8,6 +8,13 @@ export type UploadFlow = {
   isUploading: boolean
   /** Name of the file being uploaded, for the hint text of the drop zone. */
   uploadingName: string | null
+  /** Local copy of the photo uploaded last, so its receipt page shows it without a round trip. */
+  preview: { receiptId: string; url: string } | null
+  /**
+   * The receipt page is on screen: the upload dialog may fade out over it. Called in a layout
+   * effect, so the page behind is never the one the upload started on.
+   */
+  endHandOver: () => void
 }
 
 const IDLE: UploadFlow = {
@@ -15,6 +22,8 @@ const IDLE: UploadFlow = {
   uploadFile: () => undefined,
   isUploading: false,
   uploadingName: null,
+  preview: null,
+  endHandOver: () => undefined,
 }
 
 export const UploadFlowContext = createContext<UploadFlow>(IDLE)

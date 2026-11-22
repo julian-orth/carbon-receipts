@@ -25,7 +25,7 @@ function currentProgress(element: HTMLElement): number | null {
 
 /**
  * A full-size layer that slides in from the left (transform only, so it stays on the
- * compositor). Used for the step segments and the full-screen background.
+ * compositor). Only ever moves from where it currently is, so it never jumps back.
  */
 export function ProgressFill({
   value,
@@ -35,7 +35,8 @@ export function ProgressFill({
   children,
 }: ProgressFillProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const last = useRef(0)
+  // Starts where it is, not at zero: a bar that mounts half full must not slide back first.
+  const last = useRef(value)
 
   useLayoutEffect(() => {
     const element = ref.current
@@ -77,7 +78,7 @@ export function ProgressFill({
     <div
       ref={ref}
       aria-hidden="true"
-      style={{ transform: translate(0) }}
+      style={{ transform: translate(value) }}
       className={cn('absolute inset-0 will-change-transform', className)}
     >
       {children}

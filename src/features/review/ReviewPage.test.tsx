@@ -19,9 +19,8 @@ vi.mock('@/features/categories/api')
 vi.mock('@/features/receipts/api')
 vi.mock('@/features/processing/timing', () => ({
   MIN_STEP_MS: 0,
-  COUNT_UP_MS: 0,
-  PRINT_BUDGET_MS: 0,
-  PRINT_MAX_GAP_MS: 0,
+  REVEAL_MS: 0,
+  UPLOAD_CREEP_MS: 0,
   CREEP_MS: [0, 0, 0, 0, 0],
 }))
 vi.mock(import('@/features/receipts/realtime'), async (importOriginal) => ({
@@ -478,8 +477,7 @@ describe('ReviewPage editing', () => {
     })
     const user = userEvent.setup()
     renderReceipt(failed)
-    const dialog = await screen.findByRole('dialog', { name: 'Beleg analysieren' })
-    await user.click(within(dialog).getByRole('button', { name: 'Von Hand erfassen' }))
+    await user.click(await screen.findByRole('button', { name: 'Von Hand erfassen' }))
     expect(receipts.startManualEntry).toHaveBeenCalledWith('f1', expect.anything())
   })
 })
@@ -492,7 +490,7 @@ describe('ReviewPage while the receipt is analysed', () => {
     mockedApi.fetchImageUrl.mockResolvedValue('https://example.test/bon.jpg')
   })
 
-  it('follows the analysis in a dialog and then hands over to the review', async () => {
+  it('follows the analysis on the page and then shows the lines in its place', async () => {
     const running = receiptFixture({
       original_filename: 'wochenmarkt.jpg',
       status: 'processing',
@@ -503,19 +501,20 @@ describe('ReviewPage while the receipt is analysed', () => {
     const user = userEvent.setup()
     const { queryClient } = renderReceipt(running, { fromUpload: true })
 
-    const dialog = await screen.findByRole('dialog', { name: 'Beleg analysieren' })
-    expect(
-      await within(dialog).findByRole('heading', { name: 'Bon wird gelesen …' }),
-    ).toBeInTheDocument()
-    expect(within(dialog).getByText('Bon lesen: läuft')).toBeInTheDocument()
+    // No dialog: the progress runs where the lines will appear, the photo beside it.
+    const analysis = await screen.findByRole('region', { name: 'Bon wird gelesen …' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(within(analysis).getByText('Foto hochladen: erledigt')).toBeInTheDocument()
+    expect(within(analysis).getByText('Bon lesen: läuft')).toBeInTheDocument()
     // Plain language for users: no provider names, no "KI/Code" labels.
-    expect(dialog).not.toHaveTextContent(/Gemini|Groq|\bCode\b/)
+    expect(analysis).not.toHaveTextContent(/Gemini|Groq|\bCode\b/)
+    expect(await screen.findByRole('img', { name: 'Foto des Kassenbons' })).toBeInTheDocument()
 
     // The edge function falls back to Groq, then finishes (Realtime → cache).
     act(() => {
       queryClient.setQueryData<Receipt[]>(receiptKeys.list(), [{ ...running, ai_provider: 'groq' }])
     })
-    expect(await within(dialog).findByText(/Dauert gerade etwas länger/)).toBeInTheDocument()
+    expect(await within(analysis).findByText(/Dauert gerade etwas länger/)).toBeInTheDocument()
 
     mockedApi.fetchLineItems.mockResolvedValue([
       { ...beef, receipt_id: running.id },
@@ -533,39 +532,37 @@ describe('ReviewPage while the receipt is analysed', () => {
       ])
     })
 
-    await within(dialog).findByRole('heading', { name: 'Fertig! 1 Position braucht deinen Blick.' })
-    const done = dialog
-    expect(within(done).getAllByText(/: erledigt$/)).toHaveLength(5)
-    // The drawn receipt has filled up with the lines, in receipt order.
-    const printed = within(within(done).getByRole('list', { name: 'Erkannte Positionen' }))
-      .getAllByRole('listitem')
-      .map((line) => line.textContent)
-    expect(printed).toEqual([
-      expect.stringMatching(/Rinderhack 500g.*Rinderhackfleisch.*4,60 kg/),
-      expect.stringMatching(/Gouda jung Scheiben.*prüfen/),
-    ])
-
-    await user.click(within(done).getByRole('button', { name: /Positionen prüfen/ }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('form', { name: 'Gouda jung Scheiben' })).toBeInTheDocument()
+    // All steps done, then the lines take the progress's place on the same page.
+    expect(await screen.findByRole('heading', { name: 'Positionen' })).toBeInTheDocument()
+    // The verdict once above the lines (plus once in the screen reader's live region); the
+    // first line that needs a look is already open.
+    expect(screen.getAllByText('Fertig! 1 Position braucht deinen Blick.')).toHaveLength(2)
+    expect(screen.queryByRole('region', { name: /Bon wird gelesen/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Wochenmarkt' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Gouda jung Scheiben/, expanded: true }),
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Beleg bestätigen' }))
+    expect(mockedApi.confirmReceipt).toHaveBeenCalled()
   })
 
-  it('keeps running in the background and can show the progress again', async () => {
-    const running = receiptFixture({
-      status: 'processing',
-      processing_step: 'reading',
-      updated_at: new Date().toISOString(),
-    })
+  it('shows the photo large in a viewer when it is clicked', async () => {
+    mockedApi.fetchLineItems.mockResolvedValue([beef])
     const user = userEvent.setup()
-    renderReceipt(running)
+    renderReceipt()
 
-    const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('button', { name: 'Im Hintergrund weiter' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Wird analysiert: Bon lesen' })).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Fortschritt anzeigen' }))
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Foto groß anzeigen' }))
+    const viewer = await screen.findByRole('dialog', { name: 'Foto des Belegs' })
+    expect(within(viewer).getByRole('img', { name: /vergrößert/ })).toHaveAttribute(
+      'src',
+      'https://example.test/bon.jpg',
+    )
+    expect(within(viewer).getByRole('link', { name: 'In neuem Tab öffnen' })).toHaveAttribute(
+      'href',
+      'https://example.test/bon.jpg',
+    )
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('shows where a run failed and retries it', async () => {
@@ -578,14 +575,11 @@ describe('ReviewPage while the receipt is analysed', () => {
     const user = userEvent.setup()
     renderReceipt(failed)
 
-    const dialog = await screen.findByRole('dialog', { name: 'Beleg analysieren' })
-    expect(
-      within(dialog).getByRole('heading', { name: 'Das hat leider nicht geklappt' }),
-    ).toBeInTheDocument()
-    expect(within(dialog).getByText('Bon lesen: fehlgeschlagen')).toBeInTheDocument()
-    expect(dialog).toHaveTextContent('Die KI-Dienste sind gerade nicht erreichbar.')
+    const analysis = await screen.findByRole('region', { name: 'Das hat leider nicht geklappt' })
+    expect(within(analysis).getByText('Bon lesen: fehlgeschlagen')).toBeInTheDocument()
+    expect(analysis).toHaveTextContent('Die KI-Dienste sind gerade nicht erreichbar.')
 
-    await user.click(within(dialog).getByRole('button', { name: 'Erneut versuchen' }))
+    await user.click(within(analysis).getByRole('button', { name: 'Erneut versuchen' }))
     expect(receipts.retryReceipt).toHaveBeenCalledWith(failed.id, expect.anything())
   })
 
@@ -598,31 +592,12 @@ describe('ReviewPage while the receipt is analysed', () => {
     })
     renderReceipt(failed)
 
-    const dialog = await screen.findByRole('dialog', { name: 'Beleg analysieren' })
-    expect(within(dialog).getByRole('heading', { name: 'Das ist kein Kassenbon' })).toBeVisible()
-    expect(dialog).toHaveTextContent('Das sieht nicht nach einem Kassenbon aus.')
-    expect(dialog).toHaveTextContent(/Fotografiere den Kassenbon/)
-    expect(within(dialog).getByRole('button', { name: 'Neues Foto' })).toBeInTheDocument()
+    const analysis = await screen.findByRole('region', { name: 'Das ist kein Kassenbon' })
+    expect(analysis).toHaveTextContent('Das sieht nicht nach einem Kassenbon aus.')
+    expect(analysis).toHaveTextContent(/Fotografiere den Kassenbon/)
+    expect(within(analysis).getByRole('button', { name: 'Neues Foto' })).toBeInTheDocument()
     // The same photo would fail the same way: no pointless retry.
-    expect(within(dialog).queryByRole('button', { name: 'Erneut versuchen' })).toBeNull()
-  })
-
-  it('shows the same help on the page behind the dialog', async () => {
-    const failed = receiptFixture({
-      status: 'failed',
-      error: 'Der Bon ist auf dem Foto abgeschnitten.',
-      error_code: 'cut_off',
-    })
-    const user = userEvent.setup()
-    renderReceipt(failed)
-    await user.keyboard('{Escape}')
-
-    // The dialog and the page behind it say the same.
-    expect((await screen.findAllByText('Der Bon ist abgeschnitten')).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/in zwei Teilen ohne Überlappung/).length).toBeGreaterThan(0)
-    expect(
-      screen.getAllByRole('button', { name: /Neues Foto/, hidden: true }).length,
-    ).toBeGreaterThan(0)
+    expect(within(analysis).queryByRole('button', { name: 'Erneut versuchen' })).toBeNull()
   })
 
   it('lists what was noticed while reading a receipt that worked', async () => {
@@ -648,20 +623,19 @@ describe('ReviewPage while the receipt is analysed', () => {
     const user = userEvent.setup()
     renderReceipt(pending, { fromUpload: true })
 
-    const dialog = await screen.findByRole('dialog', { name: 'Beleg analysieren' })
-    expect(
-      await within(dialog).findByRole('heading', { name: 'Wartet auf den Start' }),
-    ).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Analyse starten' }))
+    const analysis = await screen.findByRole('region', { name: 'Wartet auf den Start' })
+    await user.click(within(analysis).getByRole('button', { name: 'Analyse starten' }))
     expect(receipts.startProcessing).toHaveBeenCalledWith(pending.id, expect.anything())
   })
 
-  it('opens a receipt finished earlier without the dialog', async () => {
+  it('opens a receipt finished earlier straight at its lines, without a replay', async () => {
     mockedApi.fetchLineItems.mockResolvedValue([beef])
     renderReceipt()
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Beispielmarkt' }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Positionen' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /Bon|Fertig/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Fertig!/)).not.toBeInTheDocument()
   })
 })

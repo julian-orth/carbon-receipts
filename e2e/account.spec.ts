@@ -29,12 +29,9 @@ test('account: profile, usage, name, and a complete deletion', async ({ page }) 
     .getByTestId('upload-input')
     .setInputFiles(path.join(import.meta.dirname, 'fixtures/receipt.jpg'))
   await expect(page).toHaveURL(/\/receipts\/[0-9a-f-]+$/)
-  await expect(page.getByRole('dialog').getByRole('heading', { name: /deinen Blick/ })).toBeVisible(
-    {
-      timeout: 20_000,
-    },
-  )
-  await page.keyboard.press('Escape')
+  await expect(page.getByRole('heading', { name: 'Positionen' })).toBeVisible({
+    timeout: 20_000,
+  })
 
   // Avatar menu → account page.
   await page.getByRole('button', { name: /Konto-Menü/ }).click()

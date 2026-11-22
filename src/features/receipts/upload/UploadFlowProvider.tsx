@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { type ReactNode, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useAuth } from '@/features/auth/auth-context'
@@ -9,7 +9,19 @@ import { ACCEPT_ATTRIBUTE, validateReceiptFile } from '../file-validation'
 import { useUploadReceipt } from '../queries'
 import { UploadFlowContext } from './upload-flow-context'
 
-type Shown = { fileName: string; previewUrl: string | null; dismissed: boolean }
+type Shown = {
+  fileName: string
+  previewUrl: string | null
+  /** Closed by the user while uploading: the receipt simply shows up in the list. */
+  dismissed: boolean
+  /** Uploaded; stays on screen until the receipt page is there to fade out onto. */
+  handingOver: boolean
+  /** The receipt page has taken over; the dialog plays its exit animation. */
+  handedOver: boolean
+}
+
+/** Closes the upload dialog anyway if the receipt page never shows up. */
+const HAND_OVER_FALLBACK_MS = 1500
 
 /**
  * Owns the hidden file input, the upload and its progress dialog for the whole app, so the
@@ -26,12 +38,25 @@ export function UploadFlowProvider({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState<Shown | null>(null)
   // Read in the upload's onSuccess, which closes over an older render.
   const dismissedRef = useRef(false)
+  // Outlives the upload dialog: the receipt page shows the photo from it.
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [previewReceiptId, setPreviewReceiptId] = useState<string | null>(null)
+
+  useEffect(
+    () => () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
+    },
+    [previewUrl],
+  )
 
   function closeDialog() {
-    setShown((current) => {
-      if (current?.previewUrl) URL.revokeObjectURL(current.previewUrl)
-      return null
-    })
+    setShown(null)
+  }
+
+  function endHandOver() {
+    setShown((current) =>
+      current?.handingOver && !current.handedOver ? { ...current, handedOver: true } : current,
+    )
   }
 
   function startUpload(file: File) {
@@ -40,12 +65,19 @@ export function UploadFlowProvider({ children }: { children: ReactNode }) {
       { file, userId },
       {
         onSuccess: ({ receipt }) => {
-          const stillWatching = !dismissedRef.current
-          closeDialog()
           // Closed while uploading: the receipt simply shows up in the list.
-          if (!stillWatching) return
+          if (dismissedRef.current) {
+            closeDialog()
+            return
+          }
+          // The dialog stays until the receipt page is on screen (`endHandOver`); closing it
+          // now would show the page the upload started on for a moment while that one loads.
+          setShown((current) => current && { ...current, handingOver: true })
+          setPreviewReceiptId(receipt.id)
           const state: LiveViewState = { fromUpload: true }
-          void navigate(`/receipts/${receipt.id}`, { state })
+          void Promise.resolve(navigate(`/receipts/${receipt.id}`, { state })).finally(() => {
+            setTimeout(endHandOver, HAND_OVER_FALLBACK_MS)
+          })
         },
         onSettled: () => {
           if (inputRef.current) inputRef.current.value = ''
@@ -64,12 +96,20 @@ export function UploadFlowProvider({ children }: { children: ReactNode }) {
     }
     setValidationError(null)
     closeDialog()
-    const previewUrl =
+    const preview =
       typeof URL.createObjectURL === 'function' && file.type.startsWith('image/')
         ? URL.createObjectURL(file)
         : null
+    setPreviewUrl(preview)
+    setPreviewReceiptId(null)
     dismissedRef.current = false
-    setShown({ fileName: file.name, previewUrl, dismissed: false })
+    setShown({
+      fileName: file.name,
+      previewUrl: preview,
+      dismissed: false,
+      handingOver: false,
+      handedOver: false,
+    })
     startUpload(file)
   }
 
@@ -80,15 +120,22 @@ export function UploadFlowProvider({ children }: { children: ReactNode }) {
       uploadFile,
       isUploading: upload.isPending,
       uploadingName,
+      preview:
+        previewUrl && previewReceiptId ? { receiptId: previewReceiptId, url: previewUrl } : null,
+      endHandOver,
     }),
-    // `uploadFile` only reads fresh state through the mutation and refs it closes over.
+    // `uploadFile` and `endHandOver` only read fresh state through the mutation, refs and
+    // state updaters.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [upload.isPending, uploadingName, userId],
+    [upload.isPending, uploadingName, userId, previewUrl, previewReceiptId],
   )
 
   const error =
     validationError ??
-    (upload.isError && !shown ? 'Der Upload ist fehlgeschlagen. Bitte versuche es erneut.' : null)
+    // Without its dialog (none, or closed while uploading) the failure still needs saying.
+    (upload.isError && (!shown || shown.dismissed)
+      ? 'Der Upload ist fehlgeschlagen. Bitte versuche es erneut.'
+      : null)
 
   return (
     <UploadFlowContext value={value}>
@@ -107,11 +154,17 @@ export function UploadFlowProvider({ children }: { children: ReactNode }) {
         />
       )}
 
-      {shown && !shown.dismissed && (upload.isPending || upload.isError) && (
+      {shown && (
         <UploadProgressDialog
+          // Stays mounted after the hand-over, so closing plays the fade-out over the new page.
+          open={
+            !shown.dismissed &&
+            !shown.handedOver &&
+            (upload.isPending || upload.isError || shown.handingOver)
+          }
           fileName={shown.fileName}
           previewUrl={shown.previewUrl}
-          failed={upload.isError}
+          phase={shown.handingOver ? 'uploaded' : upload.isError ? 'failed' : 'uploading'}
           onRetry={() => {
             if (upload.variables) startUpload(upload.variables.file)
           }}

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(6);
+select plan(8);
 
 insert into auth.users (id, email) values ('66666666-6666-6666-6666-666666666666', 'demo-test@example.com');
 select private.reset_demo_data('66666666-6666-6666-6666-666666666666');
@@ -23,6 +23,16 @@ select is_empty(
 select is_empty(
   $$ select 1 from public.receipts where user_id = '66666666-6666-6666-6666-666666666666' and purchased_at > current_date $$,
   'no receipts in the future'
+);
+
+select is_empty(
+  $$ select 1 from public.line_items where user_id = '66666666-6666-6666-6666-666666666666' and position = 0 $$,
+  'every demo item has a position on its receipt'
+);
+select is_empty(
+  $$ select receipt_id from public.line_items where user_id = '66666666-6666-6666-6666-666666666666'
+     group by receipt_id having min(position) <> 1 or max(position) <> count(*) $$,
+  'positions run 1..n per receipt without gaps'
 );
 
 select private.reset_demo_data('66666666-6666-6666-6666-666666666666');

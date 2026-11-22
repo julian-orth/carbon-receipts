@@ -27,6 +27,12 @@ export const routes: RouteObject[] = [
           Component: (await import('@/features/legal/PrivacyPage')).PrivacyPage,
         }),
       },
+      {
+        path: 'ueber',
+        lazy: async () => ({
+          Component: (await import('@/features/about/AboutPage')).AboutPage,
+        }),
+      },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
       {
         element: <RequireAuth />,
