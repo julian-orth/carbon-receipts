@@ -1,17 +1,50 @@
 import { TriangleAlert } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { LEGAL, type LegalConfig, missingLegalFields } from './legal-config'
 
 /** A configured value, or a visible placeholder so a missing detail cannot go unnoticed. */
-export function Field({ name }: { name: keyof LegalConfig }) {
+export function Field({ name }: { name: Exclude<keyof LegalConfig, 'email'> }) {
   const value = LEGAL[name]?.trim()
-  return value ? (
-    <>{value}</>
-  ) : (
+  return value ? <>{value}</> : <Placeholder name={name} />
+}
+
+function Placeholder({ name }: { name: keyof LegalConfig }) {
+  return (
     <mark className="rounded bg-warning-soft px-1 text-warning-foreground">
       [noch ergänzen: {name}]
     </mark>
+  )
+}
+
+/**
+ * The e-mail address, put together only after a click: address harvesters find neither the text
+ * nor a `mailto:` link in the page (decision 044).
+ */
+export function EmailAddress() {
+  const [revealed, setRevealed] = useState(false)
+  if (!LEGAL.email) return <Placeholder name="email" />
+  if (!revealed) {
+    return (
+      <button
+        type="button"
+        onClick={() => setRevealed(true)}
+        className="cursor-pointer rounded-sm underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        E-Mail-Adresse anzeigen
+      </button>
+    )
+  }
+  const address = [LEGAL.email.user, LEGAL.email.domain].join('@')
+  return (
+    <a
+      // The button is gone, so keyboard focus moves on to the address.
+      ref={(link) => link?.focus()}
+      href={`mailto:${address}`}
+      className="rounded-sm underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+    >
+      {address}
+    </a>
   )
 }
 

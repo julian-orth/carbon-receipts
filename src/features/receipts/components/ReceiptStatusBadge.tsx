@@ -10,7 +10,14 @@ const STYLE: Record<ReceiptStatus, { pill: string; dot: string }> = {
   failed: { pill: 'bg-danger-soft text-danger-foreground', dot: 'bg-danger' },
 }
 
-export function ReceiptStatusBadge({ status }: { status: ReceiptStatus }) {
+export function ReceiptStatusBadge({
+  status,
+  label = STATUS_LABEL[status],
+}: {
+  status: ReceiptStatus
+  /** Replaces the status' usual wording where a page knows more than the status says. */
+  label?: string
+}) {
   const style = STYLE[status]
   return (
     <span
@@ -23,7 +30,7 @@ export function ReceiptStatusBadge({ status }: { status: ReceiptStatus }) {
         aria-hidden="true"
         className={cn('size-1.5 rounded-full motion-reduce:animate-none', style.dot)}
       />
-      {STATUS_LABEL[status]}
+      {label}
     </span>
   )
 }

@@ -45,36 +45,49 @@ export function CategoryTile({
 
 const LEVEL_COLOR: Record<Intensity['level'], string> = {
   1: 'bg-emerald-600',
-  2: 'bg-lime-600',
-  3: 'bg-amber-500',
-  4: 'bg-orange-600',
-  5: 'bg-red-600',
+  2: 'bg-amber-500',
+  3: 'bg-red-600',
 }
 
-/** Five rising bars: how climate-intensive a kg/litre of this category is. */
+/** Three rising bars, filled and coloured up to the level. */
+export function IntensityBars({ level }: { level: Intensity['level'] }) {
+  return (
+    <span aria-hidden="true" className="inline-flex items-end gap-[2px]">
+      {[1, 2, 3].map((bar) => (
+        <span
+          key={bar}
+          className={cn('w-[3px] rounded-full', bar <= level ? LEVEL_COLOR[level] : 'bg-border')}
+          style={{ height: `${3 + bar * 3}px` }}
+        />
+      ))}
+    </span>
+  )
+}
+
+/**
+ * How climate-intensive a kg/litre of this category is. With `caption` the level is also
+ * written out, which explains the bars without relying on hover or colour.
+ */
 export function IntensityMeter({
   category,
+  caption = false,
   className,
 }: {
   category: Pick<EmissionCategory, 'unit' | 'co2e_per_unit'>
+  caption?: boolean
   className?: string
 }) {
   const value = intensity(category)
   if (!value) return null
+  const explanation = `CO₂-Intensität pro kg bzw. Liter: ${value.label} (${value.level} von 3)`
   return (
-    <span className={cn('inline-flex items-end gap-[2px]', className)}>
-      <span className="sr-only">CO₂-Intensität {value.label}</span>
-      {[1, 2, 3, 4, 5].map((bar) => (
-        <span
-          key={bar}
-          aria-hidden="true"
-          className={cn(
-            'w-[3px] rounded-full',
-            bar <= value.level ? LEVEL_COLOR[value.level] : 'bg-border',
-          )}
-          style={{ height: `${4 + bar * 2}px` }}
-        />
-      ))}
+    <span title={explanation} className={cn('inline-flex shrink-0 flex-col items-end', className)}>
+      <IntensityBars level={value.level} />
+      <span className={caption ? 'mt-0.5 text-[11px] text-muted-foreground' : 'sr-only'}>
+        <span className="sr-only">CO₂-Intensität </span>
+        {caption && <span aria-hidden="true">CO₂ </span>}
+        {value.label}
+      </span>
     </span>
   )
 }

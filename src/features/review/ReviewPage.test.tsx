@@ -312,6 +312,57 @@ describe('ReviewPage', () => {
     expect(mockedApi.confirmReceipt).toHaveBeenCalledTimes(1)
   })
 
+  it('deletes the receipt after asking and returns to the list', async () => {
+    receipts.deleteReceipt.mockImplementation(async () => {
+      receipts.fetchReceipts.mockResolvedValue([])
+    })
+    const user = userEvent.setup()
+    const { router } = renderReceipt()
+
+    await user.click(await screen.findByRole('button', { name: 'Beleg löschen' }))
+    const dialog = screen.getByRole('alertdialog')
+    expect(receipts.deleteReceipt).not.toHaveBeenCalled()
+    await user.click(within(dialog).getByRole('button', { name: 'Löschen' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/receipts'))
+  })
+
+  it('says a receipt is unconfirmed once every line is checked', async () => {
+    mockedApi.fetchLineItems.mockResolvedValue([beef])
+    renderReceipt()
+
+    expect(await screen.findByText('Noch nicht bestätigt')).toBeInTheDocument()
+    expect(screen.queryByText('Bitte prüfen')).not.toBeInTheDocument()
+  })
+
+  it('shows a checked line as done instead of asking to confirm it again', async () => {
+    mockedApi.fetchLineItems.mockResolvedValue([{ ...beef, reviewed: true }])
+    const user = userEvent.setup()
+    renderReceipt()
+
+    await user.click(await screen.findByRole('button', { name: /Rinderhack 500g/ }))
+    const form = editor('Rinderhack 500g')
+    expect(within(form).getByRole('button', { name: 'Geprüft' })).toBeDisabled()
+    expect(within(form).queryByRole('button', { name: /Passt so/ })).not.toBeInTheDocument()
+  })
+
+  it('drops the change and closes the line on discard', async () => {
+    const user = userEvent.setup()
+    renderReceipt()
+
+    await user.click(await screen.findByRole('button', { name: /Rinderhack 500g/ }))
+    const form = editor('Rinderhack 500g')
+    const amount = within(form).getByLabelText('Menge')
+    await user.clear(amount)
+    await user.type(amount, '2')
+    await user.click(within(form).getByRole('button', { name: 'Verwerfen' }))
+
+    expect(toggle(/Rinderhack 500g/)).not.toHaveTextContent('Ungespeichert')
+    await user.click(toggle(/Rinderhack 500g/))
+    expect(within(editor('Rinderhack 500g')).getByLabelText('Menge')).toHaveValue('0,5')
+    expect(mockedApi.saveLineItem).not.toHaveBeenCalled()
+  })
+
   it('shows a not-found state', async () => {
     receipts.fetchReceipts.mockResolvedValue([])
     renderRoutes(routes, { initialPath: '/receipts/unknown', auth: authenticated })

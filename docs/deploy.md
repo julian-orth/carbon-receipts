@@ -124,12 +124,14 @@ Repository **Settings → Secrets and variables → Actions**:
 
 ## 7. Before going public
 
-These three are placeholders in the repo; nothing is invented for you.
+These need your attention. Missing values are placeholders in the repo; nothing is invented for you.
 
-- **Impressum and Datenschutz** – fill in `src/features/legal/legal-config.ts` (name, address,
-  e-mail, hosting region of your Supabase project). Until then the pages show a yellow warning and
-  visible `[noch ergänzen: …]` marks. The privacy text is a draft based on what the app does
-  (Supabase, Vercel, Gemini/Groq on free tiers, no tracking) – have it checked.
+- **Impressum and Datenschutz** – operator details are in `src/features/legal/legal-config.ts`.
+  The privacy text describes what the app does and what the providers' terms said in November 2026
+  – have it checked. Update it if you add a custom SMTP provider or any other service.
+- **Provider contracts** – accept the data processing agreements of Supabase, Vercel, Google and
+  Groq. Gemini's terms allow only paid services (billing enabled) for apps offered to users in the
+  EEA, Switzerland or the UK.
 - **Sample receipt** – replace `public/sample-receipt.png` with your real file (if the extension
   differs, update `SAMPLE_RECEIPT` in `src/features/receipts/upload/sample-receipt.ts`). The
   placeholder is a rendered example bon.

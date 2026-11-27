@@ -1,21 +1,23 @@
 import { Link } from 'react-router'
-import { Field, LegalPage } from './LegalPage'
+import { EmailAddress, Field, LegalPage } from './LegalPage'
 
 export function PrivacyPage() {
   return (
-    <LegalPage title="Datenschutz" required={['name', 'street', 'city', 'email', 'hostingRegion']}>
+    <LegalPage title="Datenschutz" required={['name', 'email', 'hostingRegion']}>
       <p>
         Hier steht, welche Daten Carbon Receipts verarbeitet, wozu, bei wem und wie du sie wieder
         loswirst. Kurz: Es gibt keine Werbung, kein Tracking und keine Weitergabe zu anderen
         Zwecken.
       </p>
 
+      <p className="text-sm text-muted-foreground">Stand: November 2026</p>
+
       <section>
         <h2>Verantwortlich</h2>
         <p>
-          <Field name="name" />, <Field name="street" />, <Field name="city" />
+          <Field name="name" />
           <br />
-          E-Mail: <Field name="email" />
+          E-Mail: <EmailAddress />
         </p>
       </section>
 
@@ -23,24 +25,30 @@ export function PrivacyPage() {
         <h2>Welche Daten verarbeitet werden</h2>
         <ul>
           <li>
-            <strong>E-Mail-Adresse:</strong> für die Anmeldung per Login-Link und als Konto-Kennung.
+            <strong>Konto:</strong> deine E-Mail-Adresse für die Anmeldung per Login-Link und, wenn
+            du ihn angibst, dein Anzeigename.
           </li>
           <li>
-            <strong>Belegfotos und erkannte Positionen:</strong> was du hochlädst, die erkannten
-            Produkte mit Mengen, Preisen und deinen Korrekturen, sowie dein Monatsziel.
+            <strong>Belege:</strong> deine Fotos und ihre Dateinamen, Händler, Datum, die Positionen
+            mit Mengen, Preisen und CO₂-Werten, deine Korrekturen und dein Monatsziel.
           </li>
           <li>
-            <strong>Nutzungszähler:</strong> wie viele KI-Analysen du heute schon genutzt hast
-            (Tageslimit).
+            <strong>Gelernte Zuordnungen:</strong> welche Kategorie und Menge du für ein Produkt
+            bestätigt hast, damit du das nicht erneut korrigieren musst.
           </li>
           <li>
-            <strong>Technische Daten:</strong> beim Aufruf fallen bei den Hosting-Anbietern
-            Server-Logs an (z. B. IP-Adresse, Zeitpunkt).
+            <strong>Angaben zur Verarbeitung:</strong> Status eines Belegs, Fehlergrund, genutzter
+            KI-Dienst und wie viele Analysen du an einem Tag verbraucht hast (Tageslimit).
+          </li>
+          <li>
+            <strong>Technische Daten:</strong> Server- und Anmelde-Protokolle der Anbieter, etwa mit
+            IP-Adresse, Zeitpunkt und Konto-Kennung.
           </li>
         </ul>
         <p>
           Rechtsgrundlage ist die Bereitstellung der App für dich (Art. 6 Abs. 1 lit. b DSGVO) und
-          der sichere Betrieb (Art. 6 Abs. 1 lit. f DSGVO).
+          der sichere Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Du bist nicht verpflichtet, Daten
+          anzugeben; ohne E-Mail-Adresse gibt es aber kein eigenes Konto.
         </p>
       </section>
 
@@ -48,31 +56,54 @@ export function PrivacyPage() {
         <h2>An wen Daten gehen</h2>
         <ul>
           <li>
-            <strong>Supabase</strong> (Datenbank, Anmeldung, Speicher der Fotos), Region:{' '}
-            <Field name="hostingRegion" />.
+            <strong>Supabase</strong> betreibt Datenbank, Anmeldung, Foto-Speicher und die
+            Server-Funktionen und verschickt die Login-Links. Datenbank und Fotos liegen in der
+            Region <Field name="hostingRegion" />.
           </li>
           <li>
-            <strong>Vercel</strong> liefert die Webseite aus.
+            <strong>Vercel</strong> liefert die Webseite aus und protokolliert dabei Zugriffe.
           </li>
           <li>
-            <strong>Google (Gemini API)</strong> und als Ausweichdienst <strong>Groq</strong> lesen
-            dein Belegfoto und liefern die erkannten Positionen. Das Foto wird dafür an den Dienst
-            übertragen. Beide nutzen wir im kostenlosen Tarif; dort dürfen die Anbieter übertragene
-            Daten zur Verbesserung ihrer Modelle verwenden. Lade deshalb keine Dokumente mit
-            sensiblen Daten hoch. Die Übermittlung kann in Länder außerhalb der EU erfolgen.
+            <strong>Google (Gemini API)</strong> liest dein Belegfoto und liefert die erkannten
+            Positionen. Nach Googles Nutzungsbedingungen werden Eingaben für Nutzer im Europäischen
+            Wirtschaftsraum nicht zur Verbesserung der Produkte verwendet, aber befristet
+            protokolliert, um Missbrauch zu erkennen.
+          </li>
+          <li>
+            <strong>Groq</strong> übernimmt das, wenn Gemini nicht verfügbar ist. Laut Groq werden
+            Eingaben standardmäßig nicht gespeichert; zur Fehlersuche oder bei Missbrauchsverdacht
+            können sie bis zu 30 Tage protokolliert werden.
           </li>
         </ul>
         <p>
-          Der Versand der Login-Links läuft über den E-Mail-Versand von Supabase. Die CO₂-Werte
-          berechnet die App selbst, ohne dass dafür Daten weitergegeben werden.
+          An die KI-Dienste geht das Foto, nicht deine E-Mail-Adresse. Was auf dem Foto steht, wird
+          aber mit übertragen, etwa Kartenziffern oder Kundennummern. Schneide oder decke solche
+          Angaben vorher ab und lade keine Dokumente mit sensiblen Daten hoch.
+        </p>
+        <p>
+          Die Anbieter haben ihren Sitz außerhalb der EU oder gehören zu Unternehmen mit Sitz dort,
+          vor allem in den USA. Daten können deshalb auch dann in solche Länder gelangen, wenn sie
+          in Frankfurt gespeichert sind.
+        </p>
+        <p>Die CO₂-Werte berechnet die App selbst. Daten werden nicht verkauft.</p>
+      </section>
+
+      <section>
+        <h2>Wenn du mir schreibst</h2>
+        <p>
+          Deine E-Mail und die Angaben darin verwende ich nur, um zu antworten (Art. 6 Abs. 1 lit. f
+          DSGVO), und lösche sie, wenn die Anfrage erledigt ist und keine Pflicht zur Aufbewahrung
+          besteht.
         </p>
       </section>
 
       <section>
         <h2>Cookies und Browser-Speicher</h2>
         <p>
-          Es gibt keine Tracking- oder Werbe-Cookies. Im Browser werden nur gespeichert: deine
-          Anmeldung (damit du angemeldet bleibst) und deine Wahl für hell oder dunkel.
+          Es gibt keine Tracking- oder Werbe-Cookies. Im Speicher deines Browsers liegen nur: deine
+          Anmeldung, deine Wahl für hell oder dunkel und während der Anmeldung die Seite, zu der du
+          danach zurückkehrst. Das ist für die von dir gewünschten Funktionen erforderlich (§ 25
+          Abs. 2 Nr. 2 TDDDG). Schriften werden von dieser Seite selbst geladen.
         </p>
       </section>
 
@@ -81,24 +112,26 @@ export function PrivacyPage() {
         <p>
           Für den Betrieb und zum Verbessern der App werden Zahlen zusammengefasst: wie viele Konten
           es gibt, wie oft die Demo und die Anmeldung genutzt werden, wie viele Belege pro Tag
-          analysiert werden, wie oft Analysen scheitern und warum, und welcher Anteil der erkannten
-          Positionen einen CO₂e-Wert bekommt. Die Auswertung zeigt nur Summen: keine Namen,
-          E-Mail-Adressen, IP-Adressen, Kennungen oder Beleginhalte. Gruppen mit weniger als 5
-          Konten werden ausgeblendet. Dafür wird nichts zusätzlich erfasst und kein Tracking-Dienst
-          eingesetzt; die Zahlen entstehen aus den Daten, die oben ohnehin beschrieben sind, und aus
-          dem Anmelde-Protokoll von Supabase. Das Demo-Konto wird getrennt gezählt. Rechtsgrundlage
-          ist der sichere Betrieb und die Verbesserung der App (Art. 6 Abs. 1 lit. f DSGVO).
+          analysiert werden, welcher KI-Dienst dabei lief, wie oft Analysen scheitern und warum, wie
+          oft korrigiert wird und welcher Anteil der Positionen einen CO₂e-Wert bekommt. Die
+          Auswertung zeigt nur Summen: keine Namen, E-Mail-Adressen, IP-Adressen, Kennungen oder
+          Beleginhalte. Bei Verteilungen werden kleine Gruppen (unter 5) ausgeblendet. Dafür wird
+          kein Tracking-Dienst eingesetzt; die Zahlen entstehen aus den oben beschriebenen Daten.
+          Das Demo-Konto wird getrennt gezählt. Rechtsgrundlage ist der sichere Betrieb und die
+          Verbesserung der App (Art. 6 Abs. 1 lit. f DSGVO).
         </p>
       </section>
 
       <section>
         <h2>Wie lange Daten gespeichert werden</h2>
         <p>
-          Bis du dein Konto löschst. Das geht jederzeit selbst unter{' '}
+          Bis du sie löschst. Einzelne Belege kannst du jederzeit entfernen. Unter{' '}
           <Link to="/konto" className="underline underline-offset-4">
             Konto
-          </Link>
-          : Dabei werden dein Konto, alle Belege, die Fotos und alle Positionen dauerhaft gelöscht.
+          </Link>{' '}
+          löschst du dein Konto mit allen Belegen, Fotos, Positionen, gelernten Zuordnungen und
+          Zielen dauerhaft. Protokolle der Anbieter können noch bis zum Ablauf ihrer
+          Aufbewahrungsfristen bestehen bleiben.
         </p>
       </section>
 
@@ -107,17 +140,20 @@ export function PrivacyPage() {
         <p>
           Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
           Datenübertragbarkeit und Widerspruch sowie auf Beschwerde bei einer Aufsichtsbehörde.
-          Auskunft und Übertragbarkeit bekommst du direkt in der App: unter „Konto“ kannst du alle
-          deine Daten als Datei herunterladen. Für alles andere schreib an die oben genannte
-          E-Mail-Adresse.
+          Verarbeitungen auf Grundlage berechtigter Interessen kannst du aus Gründen widersprechen,
+          die sich aus deiner besonderen Situation ergeben. Unter „Konto“ lädst du deine
+          Kontoangaben, Belege, Positionen und Ziele als Datei herunter. Fotos, gelernte Zuordnungen
+          und Nutzungszähler sind darin nicht enthalten; die bekommst du auf Anfrage an die oben
+          genannte E-Mail-Adresse.
         </p>
       </section>
 
       <section>
         <h2>Demo-Konto</h2>
         <p>
-          Das Demo-Konto wird von allen Besuchern geteilt und enthält nur Beispieldaten. Gib dort
-          keine persönlichen Daten ein und lade keine echten Belege hoch.
+          Das Demo-Konto wird von allen Besuchern geteilt und ist mit Beispieldaten gefüllt. Was du
+          dort eingibst oder hochlädst, können andere Besucher sehen. Gib dort keine persönlichen
+          Daten ein und lade keine echten Belege hoch.
         </p>
       </section>
     </LegalPage>

@@ -194,12 +194,17 @@ export function categoryVisual(category: { slug: string; category_group: string 
   return { icon: ICON_BY_SLUG[category.slug] ?? group.icon, tile: group.tile }
 }
 
-export type Intensity = { level: 1 | 2 | 3 | 4 | 5; label: string }
+export type Intensity = { level: 1 | 2 | 3; label: string }
 
-const LEVELS = [1, 2, 3, 4, 5] as const
-const INTENSITY_LABEL = ['sehr niedrig', 'niedrig', 'mittel', 'hoch', 'sehr hoch'] as const
-/** kg CO₂e per kg or litre; upper bounds of the first four levels. */
-const INTENSITY_BOUNDS = [0.5, 1.5, 4, 8] as const
+const LEVELS = [1, 2, 3] as const
+const INTENSITY_LABEL = ['niedrig', 'mittel', 'hoch'] as const
+/** For the legend. */
+export const INTENSITY_LEVELS = LEVELS.map((level) => ({
+  level,
+  label: INTENSITY_LABEL[level - 1] ?? '',
+}))
+/** kg CO₂e per kg or litre; upper bounds of the first two levels. */
+const INTENSITY_BOUNDS = [1.5, 4] as const
 
 /**
  * Rough climate impact per kg/litre, for orientation while choosing. Per-piece factors
@@ -208,7 +213,7 @@ const INTENSITY_BOUNDS = [0.5, 1.5, 4, 8] as const
 export function intensity(category: { unit: EmissionUnit; co2e_per_unit: number }) {
   if (category.unit !== 'kg' && category.unit !== 'l') return null
   const index = INTENSITY_BOUNDS.findIndex((bound) => category.co2e_per_unit < bound)
-  const level = LEVELS[index === -1 ? LEVELS.length - 1 : index] ?? 5
+  const level = LEVELS[index === -1 ? LEVELS.length - 1 : index] ?? 3
   const result: Intensity = { level, label: INTENSITY_LABEL[level - 1] ?? '' }
   return result
 }

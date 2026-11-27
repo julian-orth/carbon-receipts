@@ -166,9 +166,8 @@ export function ReceiptUpload() {
       <p className="flex gap-2 text-[13px] leading-normal text-muted-foreground lg:col-span-2">
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
         <span>
-          Hinweis zum Datenschutz: Belege werden zur Analyse an einen KI-Dienst (Google Gemini bzw.
-          Groq, jeweils Free Tier) übertragen. Diese Anbieter können Daten im kostenlosen Tarif zur
-          Verbesserung ihrer Modelle verwenden. Lade keine Dokumente mit sensiblen Daten hoch.
+          Hinweis zum Datenschutz: Belege werden zur Analyse an einen KI-Dienst (Google Gemini,
+          ersatzweise Groq) übertragen. Lade keine Dokumente mit sensiblen Daten hoch.
         </span>
       </p>
     </section>

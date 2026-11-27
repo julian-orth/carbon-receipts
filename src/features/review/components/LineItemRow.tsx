@@ -150,7 +150,8 @@ export function LineItemRow({
   }
 
   function cancel() {
-    form.reset(values)
+    // Overrides the form's keepDirtyValues, which would keep the very change to discard.
+    form.reset(values, { keepDirtyValues: false })
     onToggle()
   }
 
@@ -348,13 +349,16 @@ export function LineItemRow({
                       </>
                     )}
                     {preview.note && <>{preview.note} · </>}
+                    {/* Always there, but quiet: the full name is in the tooltip and the label. */}
                     <a
                       href={category.source_url ?? undefined}
                       target="_blank"
                       rel="noreferrer"
-                      className="underline underline-offset-4 hover:text-foreground"
+                      title={category.source}
+                      aria-label={`Quelle: ${category.source}`}
+                      className="text-xs underline decoration-dotted underline-offset-4 hover:text-foreground"
                     >
-                      Quelle: {category.source}
+                      Quelle
                     </a>
                   </span>
                 )}
@@ -401,11 +405,19 @@ export function LineItemRow({
             <Button type="button" variant="ghost" onClick={cancel}>
               {isDirty ? 'Verwerfen' : 'Schließen'}
             </Button>
-            <Button type="submit" disabled={save.isPending} className="min-w-36">
-              {save.isPending ? <Spinner /> : <Check aria-hidden />}
-              {isDirty ? 'Speichern' : 'Passt so'}
-              <CornerDownLeft aria-hidden className="ml-1 size-3.5 opacity-60 max-sm:hidden" />
-            </Button>
+            {item.reviewed && !isDirty ? (
+              // Done already: a state, not an action that still seems to be waiting.
+              <Button type="button" variant="secondary" disabled className="min-w-36">
+                <Check aria-hidden />
+                Geprüft
+              </Button>
+            ) : (
+              <Button type="submit" disabled={save.isPending} className="min-w-36">
+                {save.isPending ? <Spinner /> : <Check aria-hidden />}
+                {isDirty ? 'Speichern' : 'Passt so'}
+                <CornerDownLeft aria-hidden className="ml-1 size-3.5 opacity-60 max-sm:hidden" />
+              </Button>
+            )}
           </div>
         </form>
       </div>

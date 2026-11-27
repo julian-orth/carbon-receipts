@@ -13,8 +13,8 @@ import {
 import { cn } from '@/lib/utils'
 import { type EmissionCategory, GROUP_LABEL } from './categories'
 import { searchCategories, suggestCategories } from './category-search'
-import { formatFactor, groupVisual } from './category-visuals'
-import { CategoryTile, IntensityMeter } from './CategoryTile'
+import { formatFactor, groupVisual, INTENSITY_LEVELS } from './category-visuals'
+import { CategoryTile, IntensityBars, IntensityMeter } from './CategoryTile'
 
 const GROUP_ORDER = Object.keys(GROUP_LABEL)
 
@@ -177,7 +177,7 @@ export function CategoryPicker({
         <CategoryTile category={selected} />
         <span id={`${baseId}-value`} className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-medium">{selected?.label ?? 'Kategorie wählen'}</span>
-          <span className="truncate text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {selected ? (
               <>
                 {formatFactor(selected)}
@@ -188,7 +188,7 @@ export function CategoryPicker({
             )}
           </span>
         </span>
-        {selected && <IntensityMeter category={selected} className="max-sm:hidden" />}
+        {selected && <IntensityMeter category={selected} caption />}
         <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       </Popover.Trigger>
 
@@ -334,16 +334,24 @@ export function CategoryPicker({
             )}
           </div>
 
-          <p
+          <div
             aria-hidden="true"
-            className="hidden shrink-0 items-center justify-between gap-3 border-t px-3 py-2 text-[11px] text-muted-foreground sm:flex"
+            className="shrink-0 space-y-1.5 border-t px-3 py-2 text-[11px] text-muted-foreground"
           >
-            <span>
+            <p className="flex flex-wrap items-end gap-x-3 gap-y-1">
+              <span className="font-medium text-foreground">CO₂ pro kg bzw. Liter:</span>
+              {INTENSITY_LEVELS.map(({ level, label }) => (
+                <span key={label} className="inline-flex items-end gap-1">
+                  <IntensityBars level={level} />
+                  {label}
+                </span>
+              ))}
+            </p>
+            <p className="hidden sm:block">
               <Kbd>↑</Kbd> <Kbd>↓</Kbd> wählen · <Kbd>Enter</Kbd> übernehmen · <Kbd>Esc</Kbd>{' '}
               schließen
-            </span>
-            <span>Balken: CO₂ pro kg bzw. Liter</span>
-          </p>
+            </p>
+          </div>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
