@@ -6,6 +6,8 @@
 
 /* `.light-scope` keeps a light island inside the dark theme (the receipt paper). */
 @custom-variant dark (&:is(.dark *):not(:is(.light-scope, .light-scope *)));
+/* Room enough for cards that stick and overlap while scrolling. */
+@custom-variant stack (@media (width >= 48rem) and (height >= 45rem));
 
 @theme inline {
   --font-heading: var(--font-sans);

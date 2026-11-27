@@ -73,11 +73,12 @@ describe('suggestCategories', () => {
 })
 
 describe('intensity', () => {
-  it('maps kg/litre factors to five levels and skips per-piece factors', () => {
+  it('maps kg/litre factors to three levels and skips per-piece factors', () => {
     expect(intensity({ unit: 'kg', co2e_per_unit: 0.2 })?.level).toBe(1)
-    expect(intensity({ unit: 'l', co2e_per_unit: 1.4 })?.level).toBe(2)
-    expect(intensity({ unit: 'kg', co2e_per_unit: 5.7 })).toEqual({ level: 4, label: 'hoch' })
-    expect(intensity({ unit: 'kg', co2e_per_unit: 13.6 })?.level).toBe(5)
+    expect(intensity({ unit: 'l', co2e_per_unit: 1.4 })?.level).toBe(1)
+    expect(intensity({ unit: 'kg', co2e_per_unit: 1.5 })?.level).toBe(2)
+    expect(intensity({ unit: 'kg', co2e_per_unit: 5.7 })).toEqual({ level: 3, label: 'hoch' })
+    expect(intensity({ unit: 'kg', co2e_per_unit: 13.6 })?.level).toBe(3)
     expect(intensity({ unit: 'piece', co2e_per_unit: 0.18 })).toBeNull()
   })
 

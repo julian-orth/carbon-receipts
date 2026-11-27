@@ -638,3 +638,24 @@ to compare the lines with the photo the user had to open it in a new tab.
   three `@utility` classes in `index.css`; the lime stays lime in dark mode, so its text colour is
   fixed. Backgrounds are SVG data URIs, so no extra requests.
 - Jump links at the top are plain `#anchors` with `scroll-mt-24` for the sticky header.
+
+## 044 – Contact address is revealed on click
+
+The Impressum needs a reachable e-mail address, but a public page and a public repo are harvested
+for addresses. `legal-config.ts` stores user and domain separately, and the page joins them only
+after a click on "E-Mail-Adresse anzeigen", so neither the bundle nor the rendered page contains
+the address or a `mailto:` link beforehand. Trade-offs: one extra click, and a crawler that runs
+JavaScript and clicks buttons still gets it. Do not write the address in one piece anywhere in the
+repo.
+
+No postal address is published (the operator's choice for a private, non-commercial project), so
+the Impressum heading no longer cites § 5 DDG. Revisit this if the project becomes commercial.
+
+## 045 – Privacy text checked against code and provider terms
+
+The earlier text said both AI providers may use uploads to improve their models. Google's terms
+(effective 2026-03-23) apply the paid-service data rules to users in the EEA, and Groq's data page
+says inputs are not retained by default (up to 30 days for reliability or abuse). The notices on
+the privacy, upload, landing and README pages follow that. The JSON export does not contain
+photos, learned mappings or usage counters; the privacy and account pages now say so and offer
+them on request.

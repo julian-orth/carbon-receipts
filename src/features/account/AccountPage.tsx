@@ -322,7 +322,8 @@ function DataSection({ email }: { email: string | undefined }) {
     >
       <p className="text-sm text-muted-foreground">
         Gespeichert sind deine E-Mail-Adresse, deine Belegfotos, die erkannten Positionen mit
-        Korrekturen und dein Monatsziel. Der Download enthält alles außer den Fotos selbst.
+        Korrekturen, gelernte Zuordnungen und dein Monatsziel. Der Download enthält Konto, Belege,
+        Positionen und Ziele, aber weder Fotos noch gelernte Zuordnungen.
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" onClick={startExport} disabled={exportData.isPending}>

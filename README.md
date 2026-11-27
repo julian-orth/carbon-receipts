@@ -219,8 +219,10 @@ What that meant in practice:
 
 ## Privacy
 
-The free tiers of Gemini and Groq may use submitted data to improve their models. The upload screen
-says so, and the public demo uses sample data only.
+Receipt photos are sent to Gemini (fallback: Groq). The upload screen says so, the privacy page
+describes what each provider does with them, and the public demo is filled with sample data.
+Google's Gemini API terms require paid services for apps offered to users in the EEA, Switzerland
+or the UK.
 
 ## Next steps
 

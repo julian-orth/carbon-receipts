@@ -47,7 +47,6 @@ const SHOWCASE: ReadonlyArray<{
   title: string
   heading: string
   text: string
-  points: readonly string[]
   alt: string
   video?: string
 }> = [
@@ -55,36 +54,21 @@ const SHOWCASE: ReadonlyArray<{
     name: 'dashboard',
     title: 'Übersicht',
     heading: 'Sehen, wo die Emissionen herkommen',
-    text: 'Monatlicher Verlauf gegen dein Ziel, die größten Posten und Alternativen, die zu dem passen, was du wirklich gekauft hast.',
-    points: [
-      'Trend pro Monat im Vergleich zum Ziel',
-      'Hotspots: welche Produkte am meisten zählen',
-      'Alternativen mit der Ersparnis für deinen Einkauf',
-    ],
+    text: 'Monatsverlauf gegen dein Ziel, die größten Posten und passende Alternativen.',
     alt: 'Die Übersicht der App mit Monatsverlauf, größten Posten und Alternativen',
   },
   {
     name: 'review',
     title: 'Beleg prüfen',
     heading: 'Nichts wird ungeprüft übernommen',
-    text: 'Zu jeder Position siehst du Kategorie, Menge, den Faktor und die Quelle. Unsicheres ist markiert, geschätzte Mengen auch.',
-    points: [
-      'Live-Vorschau des CO₂e-Werts beim Korrigieren',
-      'Fehlende Mengen werden geschätzt und als geschätzt gekennzeichnet',
-      'Korrekturen gelten auch für gleiche Produkte auf anderen Bons',
-    ],
+    text: 'Jede Position mit Kategorie, Menge, Faktor und Quelle. Unsicheres ist markiert.',
     alt: 'Die Prüfansicht eines Belegs mit allen Positionen und ihrem CO₂e-Wert',
   },
   {
     name: 'data',
     title: 'Datenbasis',
     heading: 'Jede Zahl lässt sich nachprüfen',
-    text: 'Alle Emissionsfaktoren stehen offen da, durchsuchbar und filterbar, jeweils mit der Tabellenzeile der Studie, aus der sie stammen.',
-    points: [
-      '75 Faktoren aus veröffentlichten Quellen',
-      'Suche, Filter, Sortierung und CSV-Download',
-      'Die Grenzen der Zahlen stehen direkt dabei',
-    ],
+    text: '75 Emissionsfaktoren, durchsuchbar und mit der Quelle aus der Studie.',
     alt: 'Die Datenbasis mit allen Emissionsfaktoren, Quellen und Hinweisen',
   },
 ]
@@ -182,11 +166,11 @@ export function LandingPage() {
             className="text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[4.2rem]"
           >
             Wie viel{' '}
-            <span className="relative inline-block">
+            <span className="relative isolate inline-block dark:[text-shadow:0.02em_0.02em_0_#000]">
               CO₂
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 -bottom-[0.04em] h-[0.07em] rounded-full bg-success"
+                className="absolute -inset-x-[0.06em] bottom-[0.13em] -z-10 h-[0.32em] bg-brand"
               />
             </span>{' '}
             steckt in deinem Einkauf?
@@ -260,38 +244,38 @@ export function LandingPage() {
         </ol>
       </section>
 
-      <section aria-labelledby="showcase-title" className="space-y-14">
-        <SectionHeading
-          id="showcase-title"
-          eyebrow="Das kann die App"
-          lead="Die Bilder stammen aus der Demo mit Beispieldaten."
-        >
-          Drei Ansichten, die zeigen, worum es geht
-        </SectionHeading>
-        <div className="space-y-20 sm:space-y-28">
+      <section aria-labelledby="showcase-title" className="space-y-10">
+        <div className="flex justify-center text-center">
+          <SectionHeading
+            id="showcase-title"
+            eyebrow="Das kann die App"
+            lead="Die Bilder stammen aus der Demo mit Beispieldaten."
+          >
+            Drei Ansichten, die zeigen, worum es geht
+          </SectionHeading>
+        </div>
+        {/*
+          Spacing is a flex gap, not a margin: sticky counts margins, so unequal ones would push
+          the cards up unevenly at the end. The empty ::after lets the full stack rest a moment.
+        */}
+        <div className="flex flex-col gap-6 stack:gap-24 stack:after:content-['']">
           {SHOWCASE.map((item, index) => (
-            <article key={item.name} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-              <div
-                className={cn(
-                  'space-y-4 lg:col-span-4',
-                  index % 2 === 1 ? 'lg:order-2' : 'lg:order-1',
-                )}
-              >
+            // Each card sticks a little lower than the one before, so the edges stay visible. The
+            // bottom margin makes up the difference, so the whole stack leaves in one piece.
+            <article
+              key={item.name}
+              style={{
+                top: `${5 + index}rem`,
+                marginBottom: `${SHOWCASE.length - 1 - index}rem`,
+              }}
+              className="space-y-4 rounded-3xl border bg-card p-4 text-center shadow-lg sm:p-6 stack:sticky"
+            >
+              <div className="space-y-1">
                 <h3 className="text-2xl font-semibold tracking-tight">{item.heading}</h3>
                 <p className="text-muted-foreground">{item.text}</p>
-                <ul className="space-y-2.5 pt-1 text-sm">
-                  {item.points.map((point) => (
-                    <li key={point} className="flex gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="mt-[7px] size-1.5 shrink-0 rounded-full bg-success"
-                      />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
               </div>
-              <div className={cn('lg:col-span-8', index % 2 === 1 ? 'lg:order-1' : 'lg:order-2')}>
+              {/* While stacking, the picture shrinks with the window so the card fits into it. */}
+              <div className="mx-auto stack:max-w-[calc((100svh-19rem)*1.6)]">
                 <MediaFrame name={item.name} title={item.title} alt={item.alt} video={item.video} />
               </div>
             </article>
@@ -351,7 +335,7 @@ export function LandingPage() {
             </li>
             <li className="flex gap-3">
               <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              Die kostenlosen KI-Tarife dürfen Eingaben zum Training nutzen. Lade keine sensiblen
+              Dein Belegfoto geht zum Lesen an einen externen KI-Dienst. Lade keine sensiblen
               Dokumente hoch.
             </li>
           </ul>

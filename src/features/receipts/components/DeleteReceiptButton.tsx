@@ -30,6 +30,11 @@ export function DeleteReceiptButton({
 
   return (
     <AlertDialog>
+      {deleteReceipt.isError && (
+        <span role="alert" className="text-sm text-destructive">
+          Löschen fehlgeschlagen
+        </span>
+      )}
       <AlertDialogTrigger asChild>
         {buttonLabel ? (
           <Button variant="outline" size="sm" disabled={deleteReceipt.isPending}>
@@ -58,7 +63,9 @@ export function DeleteReceiptButton({
           <AlertDialogCancel>Abbrechen</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            onClick={() => deleteReceipt.mutate(receipt, { onSuccess: onDeleted })}
+            // Not a mutate() callback: that is dropped if realtime removes the receipt,
+            // and with it this button, before the request returns.
+            onClick={() => void deleteReceipt.mutateAsync(receipt).then(onDeleted, () => {})}
           >
             Löschen
           </AlertDialogAction>

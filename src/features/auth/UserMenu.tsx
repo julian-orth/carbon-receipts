@@ -48,7 +48,7 @@ export function UserMenu() {
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-64 rounded-xl border bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_rgba(0,0,0,.16)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-56 rounded-xl border bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_rgba(0,0,0,.16)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <div className="px-2.5 pt-2 pb-2.5">
             {name && <p className="truncate text-sm font-medium">{name}</p>}

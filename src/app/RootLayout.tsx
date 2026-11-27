@@ -15,6 +15,8 @@ const FOOTER_LINKS = [
   { to: '/impressum', label: 'Impressum' },
 ]
 
+const COPYRIGHT_YEAR = new Date().getFullYear()
+
 export function RootLayout() {
   const auth = useAuth()
   const { pathname } = useLocation()
@@ -66,7 +68,11 @@ export function RootLayout() {
         </main>
         <footer className="border-t">
           <ul className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-5 text-sm text-muted-foreground sm:px-6">
-            <li className="mr-auto">Carbon Receipts · Portfolio-Projekt</li>
+            <li className="mr-auto">
+              © {COPYRIGHT_YEAR} Carbon Receipts
+              {/* Smaller rather than fainter, so the contrast stays readable. */}
+              <span className="text-xs"> · Portfolio-Projekt</span>
+            </li>
             {FOOTER_LINKS.map((link) => (
               <li key={link.to}>
                 <Link

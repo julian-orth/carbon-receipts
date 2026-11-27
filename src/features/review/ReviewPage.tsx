@@ -1,6 +1,6 @@
 import { ArrowLeft, CheckCheck, Info, PartyPopper, Sparkles } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -11,6 +11,7 @@ import { summarize } from '@/features/processing/progress'
 import { isFromUpload, STEP } from '@/features/processing/steps'
 import { buildStory, type Story } from '@/features/processing/story'
 import { useAnalysisProgress } from '@/features/processing/use-analysis-progress'
+import { DeleteReceiptButton } from '@/features/receipts/components/DeleteReceiptButton'
 import { ReceiptStatusBadge } from '@/features/receipts/components/ReceiptStatusBadge'
 import { noteHelp } from '@/features/receipts/failure'
 import { useReceipts } from '@/features/receipts/queries'
@@ -84,6 +85,7 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
  */
 function ReceiptView({ receipt }: { receipt: Receipt }) {
   const location = useLocation()
+  const navigate = useNavigate()
   const fromUpload = isFromUpload(location.state)
   const complete = isComplete(receipt)
   const items = useLineItems(receipt.id, { enabled: complete })
@@ -126,12 +128,20 @@ function ReceiptView({ receipt }: { receipt: Receipt }) {
   return (
     <div className="space-y-6">
       <title>{`${title} · Carbon Receipts`}</title>
-      <Link
-        to="/receipts"
-        className="inline-flex items-center gap-1 rounded-md text-sm text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        <ArrowLeft aria-hidden className="size-4" /> Alle Belege
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          to="/receipts"
+          className="inline-flex items-center gap-1 rounded-md text-sm text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <ArrowLeft aria-hidden className="size-4" /> Alle Belege
+        </Link>
+        <DeleteReceiptButton
+          receipt={receipt}
+          label={title}
+          buttonLabel="Beleg löschen"
+          onDeleted={() => void navigate('/receipts', { replace: true })}
+        />
+      </div>
 
       <div
         className={cn(
@@ -219,13 +229,19 @@ function ReceiptHeader({
 }) {
   const total = items ? sumCo2e(items.map((item) => item.co2e_kg)) : null
   const ok = items ? items.filter((item) => attentionReasons(item).length === 0).length : 0
+  // Every line is fine, only the confirmation is missing: nothing left to ask to check.
+  const awaitsConfirmation =
+    receipt.status === 'review' && items !== null && items.length > 0 && ok === items.length
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0 space-y-1.5">
         <h1 className="truncate text-3xl font-semibold tracking-tight">{title}</h1>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           {receipt.purchased_at && <span>Einkauf am {formatDate(receipt.purchased_at)}</span>}
-          <ReceiptStatusBadge status={receipt.status} />
+          <ReceiptStatusBadge
+            status={receipt.status}
+            label={awaitsConfirmation ? 'Noch nicht bestätigt' : undefined}
+          />
         </p>
       </div>
       {items && total !== null && (

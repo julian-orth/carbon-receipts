@@ -5,24 +5,24 @@
  */
 export type LegalConfig = {
   name: string | null
-  street: string | null
-  city: string | null
-  email: string | null
+  /** Split so that the address never appears in one piece in the bundle (decision 044). */
+  email: { user: string; domain: string } | null
   phone: string | null
   /** Region of the Supabase project, e.g. "Frankfurt (EU)". */
   hostingRegion: string | null
 }
 
 export const LEGAL: LegalConfig = {
-  name: null,
-  street: null,
-  city: null,
-  email: null,
+  name: 'Julian Orth',
+  email: { user: 'kontakt', domain: 'julianorth.de' },
   phone: null,
-  hostingRegion: null,
+  hostingRegion: 'Frankfurt (EU)',
 }
 
 /** Fields still empty – used for the warning on the legal pages. */
 export function missingLegalFields(config: LegalConfig, required: (keyof LegalConfig)[]) {
-  return required.filter((key) => !config[key]?.trim())
+  return required.filter((key) => {
+    const value = config[key]
+    return typeof value === 'string' ? !value.trim() : !value
+  })
 }
