@@ -23,20 +23,20 @@ export type AccuracyReport = {
 }
 
 export const ACCURACY: AccuracyReport = {
-  receipts: null,
-  measuredOn: null,
+  receipts: 1,
+  measuredOn: '2026-11-27',
   metrics: [
     {
       id: 'items',
       label: 'Positionen erkannt',
       description: 'Anteil der Artikelzeilen auf dem Bon, die gefunden wurden.',
-      value: null,
+      value: 1,
     },
     {
       id: 'category',
       label: 'Kategorie stimmt',
       description: 'Anteil der erkannten Positionen, deren Kategorie ohne Korrektur richtig war.',
-      value: null,
+      value: 0.9,
     },
     {
       id: 'quantity',

@@ -13,7 +13,7 @@ const DECISIONS = [
     what: 'Das Modell liest nur den Bon und schlägt eine Kategorie vor. Jeder CO₂e-Wert ist Menge mal Faktor und kommt aus einer einzigen, getesteten Funktion.',
     why: 'Ein Sprachmodell rechnet nicht zuverlässig und kann keine Quelle nennen. So lässt sich jede Zahl auf eine Tabellenzeile in der Studie zurückführen.',
     limit:
-      'Die Kategorie kann trotzdem falsch sein, dafür gibt es die Review-Seite. Wie oft das passiert, habe ich noch nicht gemessen.',
+      'Die Kategorie kann trotzdem falsch sein, dafür gibt es die Review-Seite. Wie oft das passiert, habe ich erst an einem Bon gemessen.',
   },
   {
     title: 'Die Datenbank schützt, nicht nur die App',
@@ -51,8 +51,8 @@ const DECISIONS = [
 
 const LIMITS = [
   {
-    title: 'Die Genauigkeit der KI ist noch nicht gemessen',
-    text: 'Ich will sie von Hand an echten Bons prüfen. Bis dahin zeigt die Seite Datenbasis „noch nicht gemessen“ statt erfundener Prozentwerte.',
+    title: 'Die Genauigkeit der KI ist kaum gemessen',
+    text: 'Bisher ist nur ein echter Bon geprüft. Das sagt wenig. Die Seite Datenbasis zeigt die Werte mit der Anzahl der Belege, Menge und Summe sind noch offen.',
   },
   {
     title: 'Nur Lebensmittel und Kraftstoff',

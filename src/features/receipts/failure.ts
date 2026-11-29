@@ -12,7 +12,7 @@ const FAILURE_HELP: Record<string, FailureHelp> = {
   not_a_receipt: {
     title: 'Das ist kein Kassenbon',
     tips: [
-      'Fotografiere den Kassenbon oder die Quittung selbst, nicht einen Bildschirm oder ein anderes Dokument.',
+      'Lade den Kassenbon oder die Quittung selbst hoch (Foto oder digitaler Bon als Bild), kein anderes Dokument.',
       'Der Bon sollte das Bild füllen und gerade im Bild liegen.',
     ],
     canRetry: false,

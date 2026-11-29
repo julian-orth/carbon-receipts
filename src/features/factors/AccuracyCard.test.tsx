@@ -14,7 +14,16 @@ const report: AccuracyReport = {
 
 describe('AccuracyCard', () => {
   it('says plainly that nothing is measured yet', () => {
-    render(<AccuracyCard />)
+    const empty = { ...report, receipts: null, measuredOn: null }
+    const metrics = ['items', 'category', 'quantity', 'total'] as const
+    render(
+      <AccuracyCard
+        report={{
+          ...empty,
+          metrics: metrics.map((id) => ({ id, label: id, description: id, value: null })),
+        }}
+      />,
+    )
     expect(screen.getByText(/Messung an echten Belegen steht noch aus/)).toBeInTheDocument()
     expect(screen.getAllByText('noch nicht gemessen')).toHaveLength(4)
     expect(screen.queryByText(/^\d+\s*%$/)).toBeNull()
@@ -22,9 +31,7 @@ describe('AccuracyCard', () => {
 
   it('shows measured values with the size and date of the test set', () => {
     render(<AccuracyCard report={report} />)
-    expect(
-      screen.getByText('Von Hand geprüft an 14 echten Belegen (Stand 01.12.2026).'),
-    ).toBeVisible()
+    expect(screen.getByText('Geprüft an 14 echten Belegen (Stand 01.12.2026).')).toBeVisible()
     const items = screen.getByText('Positionen erkannt').closest('div')
     expect(items && within(items).getByText(/94/)).toBeVisible()
     // A metric without a value stays honest next to measured ones.

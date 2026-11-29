@@ -35,7 +35,7 @@ describe('LandingPage', () => {
     renderLanding()
     const honest = screen.getByRole('region', { name: /eine Orientierung, kein Gutachten/ })
     expect(honest).toHaveTextContent('Nur Lebensmittel und Kraftstoff')
-    expect(honest).toHaveTextContent('noch nicht gemessen')
+    expect(honest).toHaveTextContent('erst an einem Bon gemessen')
     expect(within(honest).getByRole('link', { name: /technisch gebaut/ })).toHaveAttribute(
       'href',
       '/ueber',

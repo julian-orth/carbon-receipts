@@ -38,12 +38,16 @@ export function buildExtractionRequest(
 }
 
 Regeln:
-- Ist auf dem Bild kein Kassenbon und keine Quittung über Einkäufe zu sehen (z. B. Selfie, Landschaft, Screenshot,
-  Brief, leeres Bild), setze document_type auf "not_a_receipt" und gib items als [] zurück.
+- Auch ein digitaler Bon zählt als Kassenbon (E-Bon, Export oder Screenshot aus einer Händler-App, ohne
+  Papier oder Hintergrund).
+- Ist auf dem Bild kein Kassenbon und keine Quittung über Einkäufe zu sehen (z. B. Selfie, Landschaft, Brief,
+  Screenshot von etwas anderem, leeres Bild), setze document_type auf "not_a_receipt" und gib items als [] zurück.
 - issues: "unreadable", wenn der Text verwackelt, zu dunkel, überbelichtet, spiegelnd oder zu klein ist und deshalb
   Positionen fehlen oder nur geraten sind; "cut_off", wenn der Bon oben, unten oder seitlich abgeschnitten ist oder
-  nur ein Teil eines längeren Bons zu sehen ist; "multiple_receipts", wenn mehrere Bons auf dem Bild liegen (lies
-  nur den deutlichsten); "non_food_only", wenn keine Position ein Lebensmittel, Getränk oder Kraftstoff ist.
+  nur ein Teil eines längeren Bons zu sehen ist; "multiple_receipts" nur, wenn zwei oder mehr getrennte Bons zu sehen sind, jeder
+  mit eigenen Artikelzeilen und eigener Gesamtsumme (lies nur den deutlichsten); "non_food_only", wenn keine Position ein Lebensmittel, Getränk oder Kraftstoff ist.
+- Ein langer Bon ist EIN Bon, auch mit großen Leerräumen, Logo, Trennlinien, Steuertabelle, Rabattkasten oder
+  Kartenzahlungsbeleg darunter. Das ist nie "multiple_receipts".
 - Der Bon darf in einer anderen Sprache gedruckt sein (z. B. Englisch, Französisch, Italienisch, Türkisch):
   raw_text bleibt wie gedruckt, die Kategorie wählst du nach der Bedeutung des Produkts. Bei einer anderen Währung
   als EUR prüfst du Schätzungen nicht am Preis.
