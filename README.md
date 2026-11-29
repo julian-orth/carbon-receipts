@@ -104,17 +104,21 @@ matches the table (decision 029). The in-app page "Datenbasis" shows the complet
 
 ## Accuracy
 
-How well does the AI read real receipts? Measured by hand, receipt by receipt, against the paper
-bon. **Not measured yet** – the values below are placeholders and are filled in from one place
-(`src/features/factors/accuracy.ts`), which also feeds the "Datenbasis" page.
+How well does the AI read real receipts? **Measured on a single receipt so far** (a digital
+discounter bon with 30 article lines, 2026-11-27, local setup), which says little. The values live
+in one place (`src/features/factors/accuracy.ts`), which also feeds the "Datenbasis" page.
 
-| Metric           | What is counted                                                        | Result |
-| ---------------- | ---------------------------------------------------------------------- | ------ |
-| Items found      | share of the bon's article lines that were found                       | –      |
-| Category correct | share of found items whose category needed no correction               | –      |
-| Quantity correct | share of items with the right amount (printed or sensibly estimated)   | –      |
-| CO₂e total close | share of receipts whose total is within 10 % of the hand-checked total | –      |
-| Test set         | number and kinds of real receipts (supermarkets, discounters, markets) | –      |
+| Metric           | What is counted                                                        | Result       |
+| ---------------- | ---------------------------------------------------------------------- | ------------ |
+| Items found      | share of the bon's article lines that were found                       | 30/30        |
+| Category correct | share of found items whose category needed no correction               | 27/30        |
+| Quantity correct | share of items with the right amount (printed or sensibly estimated)   | not measured |
+| CO₂e total close | share of receipts whose total is within 10 % of the hand-checked total | not measured |
+| Test set         | number and kinds of real receipts (supermarkets, discounters, markets) | 1 discounter |
+
+Misses: creamed spinach filed as salad; chopped tomatoes filed as canned vegetables; one product
+with an unclear name got no category. Seen but not yet scored: on "price x count" lines the line
+total was stored as the amount (e.g. 6 bottles of water as 1.74 l).
 
 Method: every receipt is processed once with the production setup; items, categories, amounts and
 the total are compared with the paper bon; every miss is listed, not only the share.

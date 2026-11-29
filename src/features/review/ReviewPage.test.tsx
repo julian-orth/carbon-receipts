@@ -645,7 +645,7 @@ describe('ReviewPage while the receipt is analysed', () => {
 
     const analysis = await screen.findByRole('region', { name: 'Das ist kein Kassenbon' })
     expect(analysis).toHaveTextContent('Das sieht nicht nach einem Kassenbon aus.')
-    expect(analysis).toHaveTextContent(/Fotografiere den Kassenbon/)
+    expect(analysis).toHaveTextContent(/Lade den Kassenbon/)
     expect(within(analysis).getByRole('button', { name: 'Neues Foto' })).toBeInTheDocument()
     // The same photo would fail the same way: no pointless retry.
     expect(within(analysis).queryByRole('button', { name: 'Erneut versuchen' })).toBeNull()

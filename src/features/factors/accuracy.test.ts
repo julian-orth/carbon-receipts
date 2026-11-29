@@ -39,14 +39,15 @@ describe('hasMeasurements', () => {
   })
 })
 
-describe('the shipped placeholder', () => {
-  it('has the four metrics and makes no claim yet', () => {
+describe('the shipped report', () => {
+  it('has the four metrics and claims only what was measured, with the size of the test set', () => {
     expect(ACCURACY.metrics.map((metric) => metric.id)).toEqual([
       'items',
       'category',
       'quantity',
       'total',
     ])
-    expect(hasMeasurements(ACCURACY)).toBe(false)
+    expect(ACCURACY.receipts).toBe(1)
+    expect(ACCURACY.metrics.map((metric) => metric.value)).toEqual([1, 0.9, null, null])
   })
 })

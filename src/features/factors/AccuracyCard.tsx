@@ -15,7 +15,7 @@ export function AccuracyCard({ report = ACCURACY }: { report?: AccuracyReport })
         </h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {measured && report.receipts
-            ? `Von Hand geprüft an ${report.receipts} echten Belegen${report.measuredOn ? ` (Stand ${formatDate(report.measuredOn)})` : ''}.`
+            ? `Geprüft an ${report.receipts === 1 ? 'einem echten Beleg' : `${report.receipts} echten Belegen`}${report.measuredOn ? ` (Stand ${formatDate(report.measuredOn)})` : ''}.`
             : 'Die Messung an echten Belegen steht noch aus. Sobald sie fertig ist, stehen die Werte hier.'}
         </p>
       </div>

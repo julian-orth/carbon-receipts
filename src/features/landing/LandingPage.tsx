@@ -331,7 +331,8 @@ export function LandingPage() {
             </li>
             <li className="flex gap-3">
               <ScanSearch aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              Wie genau die KI Bons liest, ist noch nicht gemessen. Deshalb gibt es die Prüfansicht.
+              Wie genau die KI Bons liest, ist erst an einem Bon gemessen. Deshalb gibt es die
+              Prüfansicht.
             </li>
             <li className="flex gap-3">
               <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

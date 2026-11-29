@@ -223,7 +223,7 @@ describe('ReceiptsPage', () => {
     renderPage()
 
     expect(await screen.findByText('Das sieht nicht nach einem Kassenbon aus.')).toBeVisible()
-    expect(screen.getByText(/Fotografiere den Kassenbon oder die Quittung selbst/)).toBeVisible()
+    expect(screen.getByText(/Lade den Kassenbon oder die Quittung selbst/)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Erneut versuchen' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Neues Foto' })).toBeInTheDocument()
   })

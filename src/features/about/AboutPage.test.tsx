@@ -16,7 +16,7 @@ describe('AboutPage', () => {
     expect(within(decisions).getAllByRole('listitem')).toHaveLength(5)
     expect(within(decisions).getAllByText('Grenze')).toHaveLength(5)
 
-    expect(screen.getByText('Die Genauigkeit der KI ist noch nicht gemessen')).toBeVisible()
+    expect(screen.getByText('Die Genauigkeit der KI ist kaum gemessen')).toBeVisible()
   })
 
   it('names the author with a link to his site', () => {
