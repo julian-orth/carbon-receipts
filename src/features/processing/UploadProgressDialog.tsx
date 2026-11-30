@@ -42,7 +42,9 @@ export function UploadProgressDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         closeLabel={failed ? 'Schließen' : 'Schließen, der Upload läuft weiter'}
-        className="sm:max-w-md"
+        // A small, short notice: in the middle on phones too, not the usual bottom sheet, which
+        // only flashed up at the lower edge.
+        className="max-sm:inset-x-4 max-sm:top-1/2 max-sm:bottom-auto max-sm:-translate-y-1/2 max-sm:rounded-2xl max-sm:border max-sm:data-[state=open]:slide-in-from-bottom-0 max-sm:data-[state=open]:zoom-in-[.97] sm:max-w-md"
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           const content = event.currentTarget

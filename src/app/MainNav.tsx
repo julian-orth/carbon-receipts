@@ -1,16 +1,28 @@
+import { Info, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { useAuth } from '@/features/auth/auth-context'
 import { useReceipts } from '@/features/receipts/queries'
 import { cn } from '@/lib/utils'
 
-type NavItem = { to: string; label: string; short?: string; end: boolean }
+type NavItem = {
+  to: string
+  label: string
+  /** Stands in for the label on phones; the label stays for screen readers. */
+  phoneIcon?: LucideIcon
+  end: boolean
+}
 
 const APP_LINKS: NavItem[] = [
   { to: '/', label: 'Übersicht', end: true },
   { to: '/receipts', label: 'Belege', end: false },
 ]
 /** Public reference data: visible without an account. */
-const DATA_LINK: NavItem = { to: '/datenbasis', label: 'Datenbasis', short: 'Daten', end: false }
+const DATA_LINK: NavItem = {
+  to: '/datenbasis',
+  label: 'Datenbasis',
+  phoneIcon: Info,
+  end: false,
+}
 
 export function MainNav() {
   const auth = useAuth()
@@ -31,7 +43,7 @@ function AuthenticatedNav() {
 function NavList({ links, toReview }: { links: NavItem[]; toReview: number }) {
   return (
     // On phones the three links would push the account buttons out of the screen: tighter
-    // padding, a short label, and a scrollable list as the last resort (padding keeps the focus ring).
+    // padding, an icon for the data page, and a scrollable list as the last resort (padding keeps the focus ring).
     <ul className="-m-1 flex min-w-0 [scrollbar-width:none] items-center gap-0.5 overflow-x-auto p-1 sm:gap-1">
       {links.map((link) => (
         <li key={link.to}>
@@ -40,16 +52,14 @@ function NavList({ links, toReview }: { links: NavItem[]; toReview: number }) {
             end={link.end}
             className={({ isActive }) =>
               cn(
-                'inline-flex min-h-10 items-center gap-2 rounded-full border border-transparent px-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:px-3.5',
+                'inline-flex min-h-10 items-center gap-1.5 rounded-full border border-transparent px-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:gap-2 sm:px-3.5 sm:text-sm',
                 isActive && 'border-border bg-card font-medium text-foreground shadow-xs',
               )
             }
           >
-            {link.short ? (
+            {link.phoneIcon ? (
               <>
-                <span aria-hidden="true" className="sm:hidden">
-                  {link.short}
-                </span>
+                <link.phoneIcon aria-hidden="true" className="size-[18px] sm:hidden" />
                 <span className="max-sm:sr-only">{link.label}</span>
               </>
             ) : (

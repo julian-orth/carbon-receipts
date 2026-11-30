@@ -659,3 +659,10 @@ says inputs are not retained by default (up to 30 days for reliability or abuse)
 the privacy, upload, landing and README pages follow that. The JSON export does not contain
 photos, learned mappings or usage counters; the privacy and account pages now say so and offer
 them on request.
+
+## 046 – Compact phone layout
+
+- Below `sm`, secondary content folds (dashboard cards, factor groups, limits on "Über") and decorative
+  or repeated blocks are hidden (upload illustration, processing steps, header AI quota, which the
+  account page shows too). The data page link is an info icon with a screen-reader label.
+- Folding uses `useIsPhone` instead of CSS alone, so larger screens get no button that does nothing.

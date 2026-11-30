@@ -56,7 +56,7 @@ function RangeSection({
     <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-2">
       <div>
         <h2 className="text-xl font-semibold tracking-tight">Auswertung</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-sm text-muted-foreground max-sm:hidden">
           Der gewählte Zeitraum gilt für alle Karten darunter. Der laufende Monat oben bleibt
           gleich.
         </p>
@@ -112,10 +112,12 @@ export function DashboardPage({ today: todayProp }: { today?: Date }) {
     <div className="flex flex-wrap items-end justify-between gap-4">
       <title>Übersicht · Carbon Receipts</title>
       <div className="space-y-1">
-        <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-[44px] sm:leading-[1.05]">
+        <h1 className="text-3xl font-semibold tracking-[-0.035em] sm:text-[44px] sm:leading-[1.05]">
           Übersicht
         </h1>
-        <p className="text-muted-foreground">Dein CO₂-Fußabdruck aus bestätigten Belegen.</p>
+        <p className="text-muted-foreground max-sm:hidden">
+          Dein CO₂-Fußabdruck aus bestätigten Belegen.
+        </p>
       </div>
     </div>
   )
@@ -203,10 +205,10 @@ export function DashboardPage({ today: todayProp }: { today?: Date }) {
   }
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {header}
 
-      <div className="grid gap-5 sm:gap-6 lg:grid-cols-12 [&>*]:min-w-0">
+      <div className="grid gap-3 sm:gap-6 lg:grid-cols-12 [&>*]:min-w-0">
         <div className="flex lg:col-span-8 [&>*]:flex-1">
           <HeroCard
             monthLabel={monthName.format(today)}
@@ -224,7 +226,7 @@ export function DashboardPage({ today: todayProp }: { today?: Date }) {
 
       <RangeSection range={range} onChange={setRange} />
 
-      <div className="grid gap-5 sm:gap-6 lg:grid-cols-12 [&>*]:min-w-0">
+      <div className="grid gap-3 sm:gap-6 lg:grid-cols-12 [&>*]:min-w-0">
         <DashboardCard
           title="Verlauf"
           description="CO₂e pro Monat aus bestätigten Belegen"
@@ -240,11 +242,12 @@ export function DashboardPage({ today: todayProp }: { today?: Date }) {
         >
           <MonthlyTrendChart series={series} goalKg={goalKg} />
         </DashboardCard>
-        <div className="flex flex-col gap-5 sm:gap-6 lg:col-span-4">
+        <div className="flex flex-col gap-3 sm:gap-6 lg:col-span-4">
           <RangeStats range={range} totalKg={rangeTotal} stats={stats} />
           <CoverageNote coverage={coverage} examples={examples} />
           <DashboardCard
             title="Nach Bereich"
+            foldOnPhone
             description={`Letzte ${range} Monate`}
             className="flex-1"
           >
@@ -258,6 +261,7 @@ export function DashboardPage({ today: todayProp }: { today?: Date }) {
 
         <DashboardCard
           title="Hotspots"
+          foldOnPhone
           description="Deine größten einzelnen Posten"
           className={cn('lg:col-span-5', stale)}
           busy={hotspotsStale}
@@ -266,6 +270,7 @@ export function DashboardPage({ today: todayProp }: { today?: Date }) {
         </DashboardCard>
         <DashboardCard
           title="Sparpotenzial"
+          foldOnPhone
           description="Gleichwertiger Tausch mit weniger CO₂e, gerechnet auf deinen Einkauf"
           aside={
             savingKg > 0 && (

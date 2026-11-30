@@ -40,7 +40,7 @@ export function UserMenu() {
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
         aria-label={`Konto-Menü, angemeldet als ${name ?? email}`}
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-sm font-semibold text-brand-foreground transition-shadow hover:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_35%,transparent)] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none data-[state=open]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_45%,transparent)]"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-sm font-semibold text-brand-foreground transition-shadow hover:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_35%,transparent)] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none data-[state=open]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_45%,transparent)] sm:size-10"
       >
         <span aria-hidden="true">{initials}</span>
       </DropdownMenu.Trigger>
