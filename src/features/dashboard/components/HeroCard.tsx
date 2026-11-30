@@ -60,7 +60,7 @@ export function HeroCard({
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate flex flex-col gap-8 overflow-hidden rounded-3xl bg-hero p-6 text-hero-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8 dark:ring-1 dark:ring-hero-line"
+      className="relative isolate flex flex-col gap-5 overflow-hidden rounded-3xl bg-hero p-5 text-hero-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8 dark:ring-1 dark:ring-hero-line"
     >
       {/* A faint lime glow: brand, not decoration noise. */}
       <div
@@ -106,8 +106,8 @@ export function HeroCard({
       <section aria-label="Monatsziel" className="flex shrink-0 items-center gap-5">
         {goal && progress && status ? (
           <>
-            <div className="relative size-32">
-              <svg viewBox="0 0 120 120" aria-hidden="true" className="size-32 -rotate-90">
+            <div className="relative size-24 shrink-0 sm:size-32">
+              <svg viewBox="0 0 120 120" aria-hidden="true" className="size-full -rotate-90">
                 <circle
                   cx="60"
                   cy="60"

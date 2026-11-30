@@ -32,17 +32,22 @@ export function RootLayout() {
         <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
           <nav
             aria-label="Hauptnavigation"
-            className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6"
+            className="mx-auto flex max-w-6xl items-center gap-1.5 px-3 py-2.5 sm:gap-6 sm:px-6 sm:py-3"
           >
             <Link
               to="/"
-              className="flex shrink-0 items-center gap-2.5 rounded-md font-semibold tracking-tight whitespace-nowrap focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="flex shrink-0 items-center gap-2.5 rounded-md font-semibold tracking-tight whitespace-nowrap focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none max-[359px]:hidden"
             >
               <BrandMark className="size-8" />
-              <span className="max-sm:sr-only">Carbon Receipts</span>
+              {/* Signed in there are more links and buttons: the name only fits on wide screens. */}
+              <span
+                className={auth.status === 'authenticated' ? 'max-lg:sr-only' : 'max-sm:sr-only'}
+              >
+                Carbon Receipts
+              </span>
             </Link>
             <MainNav />
-            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-2">
               {/* Signed in, the theme lives in the account menu. */}
               {auth.status === 'unauthenticated' && <ThemeToggle />}
               {auth.status === 'unauthenticated' && pathname !== '/login' && (
@@ -53,7 +58,12 @@ export function RootLayout() {
                   Anmelden
                 </Link>
               )}
-              {auth.status === 'authenticated' && <AiQuotaBadge />}
+              {/* No room on phones; the account page shows the same number. */}
+              {auth.status === 'authenticated' && (
+                <span className="max-sm:hidden">
+                  <AiQuotaBadge />
+                </span>
+              )}
               {/* Inverted (not the brand green) so it does not blend into the avatar next to it. */}
               <UploadButton
                 compact
@@ -63,7 +73,7 @@ export function RootLayout() {
             </div>
           </nav>
         </header>
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-12">
           <Outlet />
         </main>
         <footer className="border-t">

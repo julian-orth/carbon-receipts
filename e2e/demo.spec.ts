@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { signInAsDemo } from './helpers.ts'
 
-test('demo: dashboard shows trend, goal, hotspots and alternatives', async ({ page }) => {
+test('demo: dashboard shows trend, goal, hotspots and alternatives', async ({ page, isMobile }) => {
   await signInAsDemo(page)
 
   const trend = page.getByRole('region', { name: 'Verlauf' })
@@ -12,6 +12,11 @@ test('demo: dashboard shows trend, goal, hotspots and alternatives', async ({ pa
   await expect(
     page.getByRole('region', { name: 'Monatsziel' }).getByText('Ziel: 45 kg CO₂e'),
   ).toBeVisible()
+  // On phones these two cards start folded.
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Hotspots' }).click()
+    await page.getByRole('button', { name: 'Sparpotenzial' }).click()
+  }
   await expect(
     page.getByRole('region', { name: 'Hotspots' }).getByRole('listitem').first(),
   ).toBeVisible()

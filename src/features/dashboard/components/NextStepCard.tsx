@@ -41,7 +41,9 @@ export function NextStepCard({
             ? `${openCount} ${openCount === 1 ? 'Beleg wartet' : 'Belege warten'} auf dich`
             : 'Neuen Beleg hochladen'}
         </span>
-        <span className={cn('text-sm', review ? 'opacity-85' : 'text-muted-foreground')}>
+        <span
+          className={cn('text-sm max-sm:hidden', review ? 'opacity-85' : 'text-muted-foreground')}
+        >
           {review
             ? 'Kurz prüfen, dann zählen sie in der Übersicht.'
             : 'Foto vom Kassenbon – den Rest rechnen wir aus.'}
@@ -54,7 +56,7 @@ export function NextStepCard({
     </>
   )
   const cardClass = cn(
-    'group flex w-full items-center gap-4 rounded-3xl border p-5 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:p-6',
+    'group flex w-full items-center gap-4 rounded-3xl border p-4 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:p-6',
     review
       ? 'border-warning/40 bg-warning-soft text-warning-foreground hover:border-warning'
       : 'bg-card hover:border-foreground/30',
@@ -72,7 +74,7 @@ export function NextStepCard({
       <Link to={to} className={cardClass}>
         {content}
       </Link>
-      {showUpload && <UploadButton variant="outline" className="self-start" />}
+      {showUpload && <UploadButton variant="outline" className="self-start max-sm:hidden" />}
     </div>
   )
 }

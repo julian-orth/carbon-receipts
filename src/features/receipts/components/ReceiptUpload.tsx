@@ -12,7 +12,7 @@ import { useUploadFlow } from '../upload/upload-flow-context'
 /** Drawn receipt with an upload badge; purely decorative. */
 function ReceiptIllustration({ uploading }: { uploading: boolean }) {
   return (
-    <div aria-hidden="true" className="relative h-32 w-28 shrink-0 sm:h-36 sm:w-30">
+    <div aria-hidden="true" className="relative h-32 w-28 shrink-0 max-sm:hidden sm:h-36 sm:w-30">
       <div className="absolute top-3.5 left-4 h-28 w-20 rotate-6 rounded bg-[#eceae2]" />
       <div
         className={cn(
@@ -50,7 +50,7 @@ function HowItWorks() {
   return (
     <aside
       aria-labelledby="how-it-works-title"
-      className="flex flex-col gap-4 rounded-3xl bg-ink p-6 text-ink-foreground sm:p-7 dark:ring-1 dark:ring-ink-line"
+      className="flex flex-col gap-4 rounded-3xl bg-ink p-6 text-ink-foreground max-sm:hidden sm:p-7 dark:ring-1 dark:ring-ink-line"
     >
       <h3 id="how-it-works-title" className="text-[15px] font-semibold">
         So läuft die Verarbeitung
@@ -101,7 +101,7 @@ export function ReceiptUpload() {
   return (
     <section
       aria-labelledby={`${inputId}-title`}
-      className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]"
+      className="grid gap-2 sm:gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]"
     >
       <h2 id={`${inputId}-title`} className="sr-only">
         Beleg hochladen
@@ -128,7 +128,7 @@ export function ReceiptUpload() {
           onDragLeave={() => setIsDragging(false)}
           onDrop={onDrop}
           className={cn(
-            'flex h-full cursor-pointer flex-col items-start gap-6 rounded-3xl border-[1.5px] border-dashed border-input bg-card p-6 transition-[border-color,box-shadow,background-color] duration-200 sm:flex-row sm:items-center sm:gap-8 sm:p-9',
+            'flex h-full cursor-pointer flex-col items-start gap-0 rounded-3xl border-[1.5px] border-dashed border-input bg-card p-3 transition-[border-color,box-shadow,background-color] duration-200 sm:flex-row sm:items-center sm:gap-8 sm:p-9',
             'hover:border-primary hover:shadow-[0_0_0_6px_color-mix(in_oklab,var(--brand)_35%,transparent)]',
             'peer-focus-visible:border-primary peer-focus-visible:shadow-[0_0_0_6px_color-mix(in_oklab,var(--brand)_55%,transparent)]',
             'peer-disabled:cursor-wait',
@@ -137,17 +137,26 @@ export function ReceiptUpload() {
           )}
         >
           <ReceiptIllustration uploading={isUploading} />
-          <span className="flex min-w-0 flex-col gap-2.5">
-            <span className="text-2xl font-semibold tracking-tight">
+          <span className="flex min-w-0 flex-col gap-2.5 max-sm:w-full max-sm:gap-0">
+            <span
+              className={cn(
+                'text-2xl font-semibold tracking-tight',
+                !isUploading && 'max-sm:sr-only',
+                isUploading && 'max-sm:text-base',
+              )}
+            >
               {isUploading ? 'Wird hochgeladen …' : 'Bon hier ablegen'}
             </span>
-            <span id={hintId} className="text-[15px] leading-relaxed text-muted-foreground">
+            <span
+              id={hintId}
+              className="text-[15px] leading-relaxed text-muted-foreground max-sm:sr-only"
+            >
               {isUploading
                 ? `„${uploadingName ?? 'Foto'}“ wird vorbereitet und sicher gespeichert. Gleich siehst du jeden Schritt live.`
                 : 'oder ein Foto auswählen. JPG, PNG, WebP oder HEIC, bis 10 MB. Danach zeigen wir dir live jeden Schritt.'}
             </span>
             {!isUploading && (
-              <span className="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-medium text-primary-foreground">
+              <span className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-medium text-primary-foreground max-sm:w-full max-sm:justify-center sm:mt-2">
                 <Camera aria-hidden className="size-4" />
                 Foto auswählen
               </span>
@@ -159,11 +168,11 @@ export function ReceiptUpload() {
       <HowItWorks />
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:col-span-2">
-        <SampleReceiptButton className="-ml-3" />
-        <NewManualReceiptButton className="border-transparent bg-transparent text-muted-foreground shadow-none hover:text-foreground" />
+        <SampleReceiptButton className="-ml-3 max-sm:text-[13px]" />
+        <NewManualReceiptButton className="border-transparent bg-transparent text-muted-foreground shadow-none hover:text-foreground max-sm:-ml-2 max-sm:px-2 max-sm:text-[13px]" />
       </div>
 
-      <p className="flex gap-2 text-[13px] leading-normal text-muted-foreground lg:col-span-2">
+      <p className="flex gap-2 text-xs leading-normal text-muted-foreground sm:text-[13px] lg:col-span-2">
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
         <span>
           Hinweis zum Datenschutz: Belege werden zur Analyse an einen KI-Dienst (Google Gemini,

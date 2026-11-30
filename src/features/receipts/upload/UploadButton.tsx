@@ -12,7 +12,7 @@ export function UploadButton({
   className,
 }: {
   variant?: 'default' | 'outline'
-  /** Icon only on phones (the label stays for screen readers); for tight places like the header. */
+  /** Icon only below `lg` (the label stays for screen readers); for tight places like the header. */
   compact?: boolean
   className?: string
 }) {
@@ -25,10 +25,14 @@ export function UploadButton({
       variant={variant}
       onClick={openPicker}
       disabled={isUploading}
-      className={cn('h-10 rounded-full', compact ? 'px-3.5 sm:px-4' : 'px-4', className)}
+      className={cn(
+        'h-10 rounded-full',
+        compact ? 'max-sm:size-9 max-sm:p-0 sm:px-3.5 lg:px-4' : 'px-4',
+        className,
+      )}
     >
       {isUploading ? <Spinner /> : <Camera aria-hidden />}
-      <span className={cn(compact && 'max-sm:sr-only')}>Beleg hochladen</span>
+      <span className={cn(compact && 'max-lg:sr-only')}>Beleg hochladen</span>
     </Button>
   )
 }

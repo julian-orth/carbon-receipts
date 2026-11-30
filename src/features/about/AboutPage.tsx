@@ -1,5 +1,6 @@
 import { ArrowUpRight, Code, FileText, Play } from 'lucide-react'
 import { Link } from 'react-router'
+import { useIsPhone } from '@/lib/use-is-phone'
 import { cn } from '@/lib/utils'
 import { ProjectDiagram } from './ProjectDiagram'
 
@@ -52,7 +53,7 @@ const DECISIONS = [
 const LIMITS = [
   {
     title: 'Die Genauigkeit der KI ist kaum gemessen',
-    text: 'Bisher ist nur ein echter Bon geprüft. Das sagt wenig. Die Seite Datenbasis zeigt die Werte mit der Anzahl der Belege, Menge und Summe sind noch offen.',
+    text: 'Bisher ist nur ein echter Bon geprüft. Das sagt wenig. Menge und CO₂-Summe sind noch gar nicht gemessen.',
   },
   {
     title: 'Nur Lebensmittel und Kraftstoff',
@@ -168,6 +169,7 @@ function DecisionItem({
   decision: (typeof DECISIONS)[number]
   index: number
 }) {
+  const phone = useIsPhone()
   const label =
     'font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-muted-foreground'
   return (
@@ -175,7 +177,7 @@ function DecisionItem({
       {/* `name` makes the group exclusive: opening one closes the other, so there is one text block at a time. */}
       <details
         name="decision"
-        open={index === 0}
+        open={!phone && index === 0}
         className="group rounded-xl border bg-card open:border-foreground open:shadow-[0_10px_24px_-16px_rgba(18,20,18,0.45)]"
       >
         <summary
@@ -220,9 +222,32 @@ function DecisionItem({
   )
 }
 
+/** A card; on phones only the title, the explanation opens on tap. */
+function LimitItem({ title, text }: { title: string; text: string }) {
+  const phone = useIsPhone()
+  const body = <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
+  return (
+    <li className="rounded-t-sm rounded-b-xl border border-t-[3px] border-t-foreground bg-card p-3 sm:p-4 sm:pb-[18px]">
+      {phone ? (
+        <details>
+          <summary className={cn('rounded-sm text-sm font-semibold tracking-tight', FOCUS)}>
+            {title}
+          </summary>
+          <div className="pt-1.5">{body}</div>
+        </details>
+      ) : (
+        <div className="space-y-1.5">
+          <h3 className="leading-snug font-semibold tracking-tight">{title}</h3>
+          {body}
+        </div>
+      )}
+    </li>
+  )
+}
+
 export function AboutPage() {
   return (
-    <article className="relative mx-auto max-w-6xl space-y-20 max-lg:space-y-16">
+    <article className="relative mx-auto max-w-6xl space-y-20 max-lg:space-y-16 max-sm:space-y-10">
       <title>Über dieses Projekt · Carbon Receipts</title>
 
       {/* Decorative: a soft lime glow and a faint dot grid behind the header. */}
@@ -327,15 +352,9 @@ export function AboutPage() {
         <SectionHeader id="limits-title" title="Was die App nicht kann">
           Die Ergebnisse sind eine Orientierung, kein Gutachten.
         </SectionHeader>
-        <ul className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-2 sm:gap-3.5 md:grid-cols-2 lg:grid-cols-3">
           {LIMITS.map((limit) => (
-            <li
-              key={limit.title}
-              className="space-y-1.5 rounded-t-sm rounded-b-xl border border-t-[3px] border-t-foreground bg-card p-4 pb-[18px]"
-            >
-              <h3 className="leading-snug font-semibold tracking-tight">{limit.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{limit.text}</p>
-            </li>
+            <LimitItem key={limit.title} {...limit} />
           ))}
         </ul>
       </section>
@@ -346,12 +365,12 @@ export function AboutPage() {
           {NUMBERS.map((item) => (
             <div
               key={item.label}
-              className="flex flex-col-reverse justify-end gap-1.5 border-black/15 p-6 not-first:border-t sm:not-first:border-t-0 sm:not-first:border-l"
+              className="flex flex-col-reverse justify-end gap-1.5 border-black/15 p-6 not-first:border-t max-sm:flex-row-reverse max-sm:items-center max-sm:gap-4 max-sm:px-4 max-sm:py-3 sm:not-first:border-t-0 sm:not-first:border-l"
             >
               <dd className="font-mono text-[clamp(2.4rem,5vw,3.5rem)] leading-none font-medium tracking-[-0.05em]">
                 {item.value}
               </dd>
-              <dt className="text-sm leading-snug opacity-80">{item.label}</dt>
+              <dt className="text-sm leading-snug opacity-80 max-sm:flex-1">{item.label}</dt>
             </div>
           ))}
         </dl>

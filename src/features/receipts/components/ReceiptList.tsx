@@ -283,7 +283,7 @@ function ReceiptListItem({
   const reviewable = receipt.status === 'review' || receipt.status === 'done'
 
   return (
-    <li className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 transition-colors hover:bg-muted/40 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_7.5rem_12rem]">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-muted/40 sm:gap-x-6 sm:gap-y-3 sm:px-6 sm:py-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_7.5rem_12rem]">
       <div className="min-w-0 flex-[1_1_220px]">
         <p className="truncate font-medium">
           {reviewable ? (
@@ -319,17 +319,17 @@ function ReceiptListItem({
       </div>
 
       {reviewable && total ? (
-        <div className="flex min-w-0 flex-[1_1_180px] items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3 max-sm:mr-auto sm:flex-[1_1_180px]">
           <div
             aria-hidden="true"
-            className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary max-sm:hidden"
           >
             <div
               className="h-full origin-left animate-grow rounded-full bg-primary"
               style={{ transform: `scaleX(${total.co2eKg / maxKg})` }}
             />
           </div>
-          <span className="min-w-20 text-right font-mono text-sm font-medium tabular">
+          <span className="font-mono text-sm font-medium tabular sm:min-w-20 sm:text-right">
             {formatKg(total.co2eKg)} kg
           </span>
         </div>

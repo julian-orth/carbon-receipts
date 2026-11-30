@@ -143,7 +143,7 @@ function SectionHeading({
   return (
     <div className="max-w-2xl space-y-3">
       <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{eyebrow}</p>
-      <h2 id={id} className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+      <h2 id={id} className="text-2xl font-semibold tracking-[-0.03em] sm:text-4xl">
         {children}
       </h2>
       {lead && <p className="text-base text-muted-foreground sm:text-[17px]">{lead}</p>}
@@ -153,12 +153,12 @@ function SectionHeading({
 
 export function LandingPage() {
   return (
-    <div className="space-y-24 sm:space-y-32">
+    <div className="space-y-14 sm:space-y-32">
       <title>Carbon Receipts · Der CO₂-Fußabdruck deiner Einkäufe</title>
 
       <section
         aria-labelledby="hero-title"
-        className="grid items-center gap-12 pt-2 lg:grid-cols-[1.05fr_1fr] lg:gap-8"
+        className="grid items-center gap-8 pt-2 sm:gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-8"
       >
         <div className="animate-rise space-y-7">
           <h1
@@ -208,13 +208,16 @@ export function LandingPage() {
         <ReceiptShowcase />
       </section>
 
-      <section aria-labelledby="steps-title" className="space-y-10">
+      <section aria-labelledby="steps-title" className="space-y-5 sm:space-y-10">
         <SectionHeading id="steps-title" eyebrow="So funktioniert es">
           Vom Foto zum Fußabdruck in drei Schritten
         </SectionHeading>
-        <ol className="relative grid gap-5 md:grid-cols-3">
+        <ol className="relative grid gap-3 sm:gap-5 md:grid-cols-3">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="relative rounded-3xl border bg-card p-6 shadow-xs">
+            <li
+              key={step.title}
+              className="relative rounded-3xl border bg-card p-4 shadow-xs sm:p-6"
+            >
               <div className="flex items-center justify-between">
                 <span
                   aria-hidden="true"
@@ -229,7 +232,7 @@ export function LandingPage() {
                   {index + 1}
                 </span>
               </div>
-              <h3 className="mt-5 text-lg font-semibold tracking-tight">{step.title}</h3>
+              <h3 className="mt-3 text-lg font-semibold tracking-tight sm:mt-5">{step.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
               {index < STEPS.length - 1 && (
                 <span
@@ -244,7 +247,7 @@ export function LandingPage() {
         </ol>
       </section>
 
-      <section aria-labelledby="showcase-title" className="space-y-10">
+      <section aria-labelledby="showcase-title" className="space-y-5 sm:space-y-10">
         <div className="flex justify-center text-center">
           <SectionHeading
             id="showcase-title"
@@ -258,7 +261,7 @@ export function LandingPage() {
           Spacing is a flex gap, not a margin: sticky counts margins, so unequal ones would push
           the cards up unevenly at the end. The empty ::after lets the full stack rest a moment.
         */}
-        <div className="flex flex-col gap-6 stack:gap-24 stack:after:content-['']">
+        <div className="flex flex-col gap-3 sm:gap-6 stack:gap-24 stack:after:content-['']">
           {SHOWCASE.map((item, index) => (
             // Each card sticks a little lower than the one before, so the edges stay visible. The
             // bottom margin makes up the difference, so the whole stack leaves in one piece.
@@ -271,8 +274,8 @@ export function LandingPage() {
               className="space-y-4 rounded-3xl border bg-card p-4 text-center shadow-lg sm:p-6 stack:sticky"
             >
               <div className="space-y-1">
-                <h3 className="text-2xl font-semibold tracking-tight">{item.heading}</h3>
-                <p className="text-muted-foreground">{item.text}</p>
+                <h3 className="text-lg font-semibold tracking-tight sm:text-2xl">{item.heading}</h3>
+                <p className="text-muted-foreground max-sm:text-sm">{item.text}</p>
               </div>
               {/* While stacking, the picture shrinks with the window so the card fits into it. */}
               <div className="mx-auto stack:max-w-[calc((100svh-19rem)*1.6)]">
@@ -283,13 +286,16 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section aria-labelledby="extras-title" className="space-y-10">
+      <section aria-labelledby="extras-title" className="space-y-5 sm:space-y-10">
         <SectionHeading id="extras-title" eyebrow="Und sonst">
           Die Details, die im Alltag zählen
         </SectionHeading>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3">
           {EXTRAS.map((item) => (
-            <li key={item.title} className="flex gap-4 rounded-2xl border bg-card p-5">
+            <li
+              key={item.title}
+              className="flex gap-2 rounded-2xl border bg-card p-3 max-sm:flex-col sm:gap-4 sm:p-5"
+            >
               <span
                 aria-hidden="true"
                 className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/40 text-foreground dark:bg-brand/15 dark:text-brand"
@@ -297,8 +303,10 @@ export function LandingPage() {
                 <item.icon className="size-5" strokeWidth={1.8} />
               </span>
               <div>
-                <h3 className="font-medium">{item.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                <h3 className="font-medium max-sm:text-sm">{item.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground max-sm:text-xs">
+                  {item.text}
+                </p>
               </div>
             </li>
           ))}
@@ -354,7 +362,7 @@ export function LandingPage() {
 
       <section
         aria-labelledby="cta-title"
-        className="relative overflow-hidden rounded-[2rem] border border-ink-line bg-ink px-6 py-14 text-center text-ink-foreground sm:px-12 sm:py-20"
+        className="relative overflow-hidden rounded-[2rem] border border-ink-line bg-ink px-5 py-10 text-center text-ink-foreground sm:px-12 sm:py-20"
       >
         <div
           aria-hidden="true"
