@@ -1,10 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/auth-context'
-import { fetchAdminDashboard, fetchIsAdmin } from './api'
+import { fetchAdminDashboard, fetchAdminUploads, fetchIsAdmin } from './api'
 
 const adminKeys = {
   all: ['admin'] as const,
   isAdmin: (userId: string | null) => [...adminKeys.all, 'is-admin', userId] as const,
+  uploads: () => [...adminKeys.all, 'uploads'] as const,
   dashboard: (days: number) => [...adminKeys.all, 'dashboard', days] as const,
 }
 
@@ -27,4 +28,8 @@ export function useAdminDashboard(days: number) {
     staleTime: 60_000,
     placeholderData: keepPreviousData,
   })
+}
+
+export function useAdminUploads() {
+  return useQuery({ queryKey: adminKeys.uploads(), queryFn: fetchAdminUploads, staleTime: 30_000 })
 }

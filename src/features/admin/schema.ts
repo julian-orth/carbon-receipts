@@ -56,3 +56,17 @@ export const adminDashboardSchema = z.object({
 })
 
 export type AdminDashboard = z.infer<typeof adminDashboardSchema>
+
+export const adminUploadsSchema = z.array(
+  z.object({
+    created_at: z.string(),
+    status: z.enum(['pending', 'processing', 'review', 'done', 'failed']),
+    source_type: z.string(),
+    error_code: z.string().nullable(),
+    ai_provider: z.string().nullable(),
+    items: count,
+    with_co2e: count,
+    is_demo: z.boolean(),
+  }),
+)
+export type AdminUpload = z.infer<typeof adminUploadsSchema>[number]

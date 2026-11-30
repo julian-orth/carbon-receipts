@@ -1,4 +1,3 @@
-import { ShieldCheck } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { NotFoundPage } from '@/app/NotFoundPage'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -22,6 +21,7 @@ import {
 import { DailyBars } from './components/DailyBars'
 import { KpiTile } from './components/KpiTile'
 import { RankedBars } from './components/RankedBars'
+import { RecentUploads } from './components/RecentUploads'
 import { useAdminDashboard, useIsAdmin } from './queries'
 import type { AdminDashboard } from './schema'
 
@@ -63,7 +63,7 @@ function AdminContent() {
               Admin
             </h1>
             <p className="mt-2.5 text-base text-muted-foreground sm:text-[17px]">
-              Wie die App genutzt wird und wie gut sie läuft, ohne einzelne Personen zu zeigen.
+              Was hochgeladen wurde und ob die Analyse geklappt hat, ohne Personen zu zeigen.
             </p>
           </div>
           <fieldset className="inline-flex rounded-full border bg-card p-1 text-sm">
@@ -81,7 +81,6 @@ function AdminContent() {
             ))}
           </fieldset>
         </div>
-        <PrivacyNote minGroup={dashboard.data?.min_group_size ?? 5} />
       </header>
 
       {dashboard.isPending && (
@@ -101,27 +100,39 @@ function AdminContent() {
           </AlertDescription>
         </Alert>
       )}
-      {dashboard.data && <Figures data={dashboard.data} busy={dashboard.isPlaceholderData} />}
+      {dashboard.data && <Summary data={dashboard.data} />}
+      <RecentUploads />
+      {dashboard.data && (
+        <details className="group">
+          <summary className="cursor-pointer rounded-md text-lg font-semibold tracking-tight focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+            Weitere Statistiken
+          </summary>
+          <div className="space-y-4 pt-4">
+            <p className="max-w-3xl text-sm text-muted-foreground">
+              Nur Summen. Gruppen mit weniger als {dashboard.data.min_group_size} Konten werden
+              ausgeblendet, das Demo-Konto zählt getrennt mit.
+            </p>
+            <Figures data={dashboard.data} busy={dashboard.isPlaceholderData} />
+          </div>
+        </details>
+      )}
     </div>
   )
 }
 
-function PrivacyNote({ minGroup }: { minGroup: number }) {
+/** The three numbers that answer "is it working?". */
+function Summary({ data }: { data: AdminDashboard }) {
+  const { photo_ok: ok, photo_failed: failed } = data.analyses
   return (
-    <div className="flex max-w-3xl items-start gap-3.5 rounded-2xl border border-brand/60 bg-brand/20 p-4 text-sm dark:border-brand/30 dark:bg-brand/10">
-      <span
-        aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-brand-foreground"
-      >
-        <ShieldCheck className="size-[18px]" />
-      </span>
-      <p className="leading-relaxed text-foreground/80">
-        <strong className="font-medium text-foreground">Anonym ausgewertet.</strong> Hier stehen nur
-        Summen: keine Namen, E-Mail-Adressen, Kennungen, IP-Adressen oder Beleginhalte. Gruppen mit
-        weniger als {minGroup} Konten werden ausgeblendet. Das Demo-Konto zählt mit, aber getrennt:
-        Seine Anmeldungen zeigen, wie viele Besucher es ausprobieren, nicht wer.
-      </p>
-    </div>
+    <dl className="grid grid-cols-3 gap-2 sm:gap-3">
+      <KpiTile label="Foto-Uploads" value={String(ok + failed)} hint={`${data.window_days} Tage`} />
+      <KpiTile
+        label="Geklappt"
+        value={formatPercent(analysisSuccessRate(data.analyses))}
+        hint={`${ok} Belege`}
+      />
+      <KpiTile label="Fehlgeschlagen" value={String(failed)} hint="Gründe in der Liste" />
+    </dl>
   )
 }
 

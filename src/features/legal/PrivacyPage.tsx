@@ -120,6 +120,11 @@ export function PrivacyPage() {
           Das Demo-Konto wird getrennt gezählt. Rechtsgrundlage ist der sichere Betrieb und die
           Verbesserung der App (Art. 6 Abs. 1 lit. f DSGVO).
         </p>
+        <p>
+          Zur Fehlersuche sieht der Betreiber außerdem eine Liste der letzten Uploads: je Zeile
+          Zeitpunkt, Ergebnis, Fehlerart, KI-Dienst und Modell, Anzahl der Positionen und ob es das
+          Demo-Konto war. Namen, Kennungen, Händler, Dateinamen oder Inhalte stehen dort nicht.
+        </p>
       </section>
 
       <section>

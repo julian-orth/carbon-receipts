@@ -87,3 +87,12 @@ export function niceMax(value: number): number {
   const power = 10 ** Math.floor(Math.log10(value))
   return [1, 2, 5, 10].map((step) => step * power).find((candidate) => candidate >= value) ?? value
 }
+
+const PROVIDER_NAME: Record<string, string> = { gemini: 'Gemini', groq: 'Groq', mock: 'Test' }
+
+/** "groq:qwen/qwen3" → provider "Groq", model "qwen/qwen3"; null when no AI was asked. */
+export function splitProvider(value: string | null): { provider: string; model: string } | null {
+  if (!value) return null
+  const [name = '', ...rest] = value.split(':')
+  return { provider: PROVIDER_NAME[name] ?? name, model: rest.join(':') }
+}
