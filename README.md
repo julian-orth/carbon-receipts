@@ -105,8 +105,7 @@ matches the table (decision 029). The in-app page "Datenbasis" shows the complet
 ## Accuracy
 
 How well does the AI read real receipts? **Measured on a single receipt so far** (a digital
-discounter bon with 30 article lines, 2026-11-27, local setup), which says little. The values live
-in one place (`src/features/factors/accuracy.ts`), which also feeds the "Datenbasis" page.
+discounter bon with 30 article lines, 2026-11-27, local setup), which says little.
 
 | Metric           | What is counted                                                        | Result       |
 | ---------------- | ---------------------------------------------------------------------- | ------------ |
