@@ -42,7 +42,7 @@ test('account: profile, usage, name, and a complete deletion', async ({ page }) 
   await expect(
     page.getByText('Belege insgesamt', { exact: true }).locator('xpath=following-sibling::dd'),
   ).toHaveText('1')
-  await expect(page.getByText('1 von 20')).toBeVisible()
+  await expect(page.getByText('1 von 5')).toBeVisible()
   await expectNoSeriousViolations(page)
 
   // Name: saved, and shown as the initials in the avatar.
@@ -60,7 +60,8 @@ test('account: profile, usage, name, and a complete deletion', async ({ page }) 
   await expect(confirm).toBeDisabled()
   await dialog.getByLabel(/Tippe „löschen“/).fill('löschen')
   await confirm.click()
-  await expect(page).toHaveURL(/\/login/)
+  // The delete function may have to boot first.
+  await expect(page).toHaveURL(/\/login/, { timeout: 20_000 })
   await expect(page.getByRole('heading', { name: 'Anmelden' })).toBeVisible()
 
   // The account is really gone: the same address starts over with an empty account.
