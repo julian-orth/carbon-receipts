@@ -666,3 +666,11 @@ them on request.
   or repeated blocks are hidden (upload illustration, processing steps, header AI quota, which the
   account page shows too). The data page link is an info icon with a screen-reader label.
 - Folding uses `useIsPhone` instead of CSS alone, so larger screens get no button that does nothing.
+
+## 047 – Admin page starts with the single uploads
+
+- The operator needs to see whether uploads work, with which AI and how many lines came out; the
+  aggregates alone did not answer that. `admin_recent_receipts()` returns one row per upload without
+  any id, merchant, file name or content, behind the same admin check. This narrows the
+  "aggregates only" promise of 042; the privacy page says so.
+- The aggregated figures stay, folded under "Weitere Statistiken".

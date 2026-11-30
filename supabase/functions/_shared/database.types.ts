@@ -440,6 +440,19 @@ export type Database = {
     }
     Functions: {
       admin_dashboard: { Args: { p_days?: number }; Returns: Json }
+      admin_recent_receipts: {
+        Args: { p_limit?: number }
+        Returns: {
+          ai_provider: string
+          created_at: string
+          error_code: string
+          is_demo: boolean
+          items: number
+          source_type: Database['public']['Enums']['receipt_source']
+          status: Database['public']['Enums']['receipt_status']
+          with_co2e: number
+        }[]
+      }
       claim_receipt: {
         Args: { p_receipt_id: string; p_user_id: string }
         Returns: {

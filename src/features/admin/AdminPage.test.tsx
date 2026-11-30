@@ -77,6 +77,7 @@ const renderPage = () =>
 describe('AdminPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    mockedApi.fetchAdminUploads.mockResolvedValue([])
   })
 
   it('shows the not-found page to everyone who is not an admin', async () => {
@@ -92,7 +93,7 @@ describe('AdminPage', () => {
     renderPage()
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
-    await screen.findByText('Erfolgsquote Foto-Analysen', { selector: 'dt' })
+    await userEvent.click(await screen.findByText('Weitere Statistiken'))
     expect(stat('Konten')).toHaveTextContent('12')
     expect(stat('Mit mindestens einem Beleg')).toHaveTextContent('75 %')
     expect(stat('Erfolgsquote Foto-Analysen')).toHaveTextContent('90 %')
@@ -103,11 +104,46 @@ describe('AdminPage', () => {
     expect(screen.getByText(/gemini gesperrt bis/)).toBeVisible()
   })
 
+  it('lists each upload with its outcome, AI and number of lines', async () => {
+    mockedApi.fetchIsAdmin.mockResolvedValue(true)
+    mockedApi.fetchAdminDashboard.mockResolvedValue(dashboard())
+    const upload = {
+      created_at: '2026-11-22T09:00:00Z',
+      source_type: 'photo',
+      is_demo: false,
+    }
+    mockedApi.fetchAdminUploads.mockResolvedValue([
+      {
+        ...upload,
+        status: 'review',
+        error_code: null,
+        ai_provider: 'groq:qwen/test',
+        items: 30,
+        with_co2e: 17,
+      },
+      {
+        ...upload,
+        status: 'failed',
+        error_code: 'ai_unavailable',
+        ai_provider: 'gemini:flash',
+        items: 0,
+        with_co2e: 0,
+      },
+    ])
+    renderPage()
+
+    const list = await screen.findByRole('list', { name: 'Letzte Uploads' })
+    const [worked, failed] = within(list).getAllByRole('listitem')
+    expect(worked).toHaveTextContent(/Geklappt.*Groq qwen\/test.*30.*17 mit CO₂e/)
+    expect(failed).toHaveTextContent(/FehlgeschlagenKI nicht erreichbar.*Gemini flash/)
+  })
+
   it('leaves out small groups instead of showing their numbers', async () => {
     mockedApi.fetchIsAdmin.mockResolvedValue(true)
     mockedApi.fetchAdminDashboard.mockResolvedValue(dashboard())
     renderPage()
 
+    await userEvent.click(await screen.findByText('Weitere Statistiken'))
     const cohorts = await screen.findByRole('table', { name: /Neue Konten pro Anmeldewoche/ })
     expect(within(cohorts).getAllByText('unter 5')).toHaveLength(2)
     const distribution = screen.getByRole('list', { name: 'Belege pro Konto' })
@@ -136,6 +172,7 @@ describe('AdminPage', () => {
       }),
     )
     renderPage()
+    await userEvent.click(await screen.findByText('Weitere Statistiken'))
     expect((await screen.findAllByText('Keine Daten im Zeitraum')).length).toBeGreaterThan(0)
     expect(screen.getByText('Keine fehlgeschlagenen Analysen im Zeitraum')).toBeVisible()
   })
@@ -159,6 +196,6 @@ describe('AdminPage', () => {
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Auswertung konnte nicht geladen werden')
     await user.click(within(alert).getByRole('button', { name: 'Erneut versuchen' }))
-    expect(await screen.findByRole('heading', { name: 'Analysen' })).toBeVisible()
+    expect(await screen.findByText('Weitere Statistiken')).toBeVisible()
   })
 })
