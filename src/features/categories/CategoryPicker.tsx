@@ -13,8 +13,8 @@ import {
 import { cn } from '@/lib/utils'
 import { type EmissionCategory, GROUP_LABEL } from './categories'
 import { searchCategories, suggestCategories } from './category-search'
-import { formatFactor, groupVisual, INTENSITY_LEVELS } from './category-visuals'
-import { CategoryTile, IntensityBars, IntensityMeter } from './CategoryTile'
+import { formatFactor, groupVisual } from './category-visuals'
+import { CategoryTile, IntensityLegend, IntensityMeter } from './CategoryTile'
 
 const GROUP_ORDER = Object.keys(GROUP_LABEL)
 
@@ -338,15 +338,7 @@ export function CategoryPicker({
             aria-hidden="true"
             className="shrink-0 space-y-1.5 border-t px-3 py-2 text-[11px] text-muted-foreground"
           >
-            <p className="flex flex-wrap items-end gap-x-3 gap-y-1">
-              <span className="font-medium text-foreground">CO₂ pro kg bzw. Liter:</span>
-              {INTENSITY_LEVELS.map(({ level, label }) => (
-                <span key={label} className="inline-flex items-end gap-1">
-                  <IntensityBars level={level} />
-                  {label}
-                </span>
-              ))}
-            </p>
+            <IntensityLegend />
             <p className="hidden sm:block">
               <Kbd>↑</Kbd> <Kbd>↓</Kbd> wählen · <Kbd>Enter</Kbd> übernehmen · <Kbd>Esc</Kbd>{' '}
               schließen

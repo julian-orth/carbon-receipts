@@ -1,32 +1,19 @@
-import {
-  ArrowDownUp,
-  Calculator,
-  ChevronDown,
-  Download,
-  ExternalLink,
-  Fuel,
-  Layers,
-  type LucideIcon,
-  Ruler,
-  Search,
-  ShoppingBasket,
-  X,
-} from 'lucide-react'
+import { ArrowDownUp, ChevronDown, Download, ExternalLink, Search, X } from 'lucide-react'
 import { Link } from 'react-router'
+import { useIsPhone } from '@/lib/use-is-phone'
 import { cn } from '@/lib/utils'
 import { type ReactNode, useId, useState } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { CategoryTile, IntensityMeter } from '@/features/categories/CategoryTile'
+import { CategoryTile, IntensityLegend, IntensityMeter } from '@/features/categories/CategoryTile'
 import { formatFactor } from '@/features/categories/category-visuals'
 import {
   type EmissionCategory,
   GROUP_LABEL,
   useEmissionCategories,
 } from '@/features/categories/categories'
-import { AccuracyCard } from './AccuracyCard'
 import {
   applyFactorFilters,
   factorsToCsv,
@@ -46,11 +33,12 @@ const SORT_OPTIONS: ReadonlyArray<{ value: FactorSort; label: string }> = [
 
 const SECTION_TITLE =
   'text-[clamp(1.35rem,3vw,1.75rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance'
+/** One swipeable line on phones instead of a wall of chips; the padding keeps focus rings. */
+const CHIP_ROW = 'flex min-w-0 gap-1.5 max-sm:overflow-x-auto max-sm:p-1 sm:flex-wrap'
 const FOCUS = 'focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
 
 const SECTIONS = [
-  { id: 'bedeutung', label: 'Bedeutung' },
-  { id: 'genauigkeit', label: 'Genauigkeit' },
+  { id: 'limitationen', label: 'Limitationen' },
   { id: 'quellen', label: 'Quellen' },
   { id: 'faktoren', label: 'Alle Faktoren' },
 ] as const
@@ -58,26 +46,26 @@ const SECTIONS = [
 const dateFormatter = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' })
 const formatDate = (iso: string) => dateFormatter.format(new Date(`${iso}T12:00:00`))
 
-const NOTES: ReadonlyArray<{ title: string; text: string; icon: LucideIcon }> = [
+const LIMITATIONS: ReadonlyArray<{ title: string; text: string }> = [
   {
-    title: 'Ein Durchschnittswert je Kategorie',
-    text: 'Herkunft, Bio, Saison und Marke gehen nicht ein. Zwei Tomaten-Positionen werden mit demselben Faktor gerechnet.',
-    icon: Layers,
+    title: 'Wenige belegbare Faktoren',
+    text: 'Nur für einen Teil der Produkte gibt es veröffentlichte Daten, vieles wird einer ähnlichen Kategorie zugeordnet.',
   },
   {
-    title: 'Lebensmittel und Kraftstoff sind nicht direkt vergleichbar',
-    text: 'Die ifeu-Werte für Lebensmittel gelten für den ganzen Lebenszyklus. Beim Kraftstoff zählt nur die Verbrennung, die Vorkette fehlt und würde etwa ein Viertel dazurechnen.',
-    icon: Fuel,
+    title: 'Nur Lebensmittel und Kraftstoff',
+    text: 'Strom, Kleidung, Drogerie oder Reisen zählen nicht mit.',
   },
   {
-    title: 'Annahmen bei Stück und Liter',
-    text: 'Eier sind je Stück gerechnet (3,0 kg CO₂e/kg × 60 g). Fertiggerichte gelten je Portion. Getränke stehen je Liter, mit der Dichte 1 kg/l.',
-    icon: Ruler,
+    title: 'Durchschnittswerte',
+    text: 'Herkunft, Bio, Saison und Marke gehen nicht ein, manche Produkte haben keine Kategorie.',
   },
   {
-    title: 'Die KI schlägt vor, der Code rechnet',
-    text: 'Das Modell ordnet Positionen einer dieser Kategorien zu. Die Rechnung selbst ist eine feste Multiplikation aus Menge und Faktor.',
-    icon: Calculator,
+    title: 'Kraftstoff nur Verbrennung',
+    text: 'Die Vorkette (etwa ein Viertel mehr) fehlt, anders als bei Lebensmitteln.',
+  },
+  {
+    title: 'Annahmen',
+    text: 'Fehlende Mengen werden geschätzt, ein Ei wiegt 60 g, ein Liter Getränk 1 kg.',
   },
 ]
 
@@ -95,7 +83,7 @@ export function FactorsPage() {
   const categories = useEmissionCategories()
 
   return (
-    <div className="relative mx-auto max-w-6xl space-y-14">
+    <div className="relative mx-auto max-w-6xl space-y-8 sm:space-y-14">
       <title>Datenbasis · Carbon Receipts</title>
       {/* Decorative: a faint dot grid behind the header, same as the project page. */}
       <div
@@ -195,55 +183,32 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
 
   return (
     <>
-      <section aria-labelledby="focus-title" className="space-y-5">
-        <dl className="grid overflow-hidden rounded-2xl lime-surface sm:grid-cols-3">
-          <Stat label="Faktoren" value={factors.length} />
-          <Stat label="Gruppen" value={groups.length} />
-          <Stat label="Quellen" value={sources.length} />
-        </dl>
-        <div className="flex items-start gap-4 rounded-2xl border bg-card p-5">
-          <span
-            aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-brand-foreground"
-          >
-            <ShoppingBasket className="size-5" />
-          </span>
-          <div>
-            <h2 id="focus-title" className="font-semibold tracking-tight">
-              Fokus: Lebensmittel und Benzin
-            </h2>
-            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-              Die App rechnet Supermarkt- und Tankbelege. Strom, Heizung, Kleidung oder Reisen
-              fehlen, weil die Datenlage dafür nicht reicht: Veröffentlichte Faktoren, die sich auf
-              einen einzelnen Beleg anwenden lassen, gibt es nur für Lebensmittel und Kraftstoff.
-            </p>
-          </div>
-        </div>
-      </section>
+      <dl className="grid grid-cols-3 overflow-hidden rounded-2xl lime-surface">
+        <Stat label="Faktoren" value={factors.length} />
+        <Stat label="Gruppen" value={groups.length} />
+        <Stat label="Quellen" value={sources.length} />
+      </dl>
 
-      <section id="bedeutung" aria-labelledby="notes-title" className="scroll-mt-24 space-y-5">
-        <h2 id="notes-title" className={SECTION_TITLE}>
-          Was die Zahlen bedeuten – und was nicht
+      {/* Honest but quiet: a footnote to the figures above, not a warning against using them. */}
+      <section
+        id="limitationen"
+        aria-labelledby="limitations-title"
+        className="scroll-mt-24 border-l-2 border-border pl-4 sm:pl-5"
+      >
+        <h2 id="limitations-title" className="font-semibold tracking-tight">
+          Limitationen
         </h2>
-        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-          {NOTES.map((note) => (
-            <li
-              key={note.title}
-              className="flex flex-col gap-3 rounded-t-sm rounded-b-xl border border-t-[3px] border-t-foreground bg-card p-4 pb-[18px]"
-            >
-              <note.icon aria-hidden="true" className="size-5" strokeWidth={1.9} />
-              <div>
-                <p className="text-sm font-medium">{note.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{note.text}</p>
-              </div>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Gut zur Orientierung, aber nicht alles ist eingerechnet.
+        </p>
+        <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-muted-foreground">
+          {LIMITATIONS.map((item) => (
+            <li key={item.title}>
+              <span className="font-medium text-foreground">{item.title}.</span> {item.text}
             </li>
           ))}
         </ul>
       </section>
-
-      <div id="genauigkeit" className="scroll-mt-24">
-        <AccuracyCard />
-      </div>
 
       <section id="quellen" aria-labelledby="sources-title" className="scroll-mt-24 space-y-5">
         <h2 id="sources-title" className={SECTION_TITLE}>
@@ -363,7 +328,7 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
             <span aria-hidden="true" className="pt-1.5 text-xs font-medium text-muted-foreground">
               Gruppe
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className={CHIP_ROW}>
               {groups.map(({ group, label, factors: list }) => (
                 <FilterChip
                   key={group}
@@ -385,7 +350,7 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
               <span aria-hidden="true" className="pt-1.5 text-xs font-medium text-muted-foreground">
                 Quelle
               </span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className={CHIP_ROW}>
                 {sources.map((source) => (
                   <FilterChip
                     key={source.url}
@@ -408,6 +373,13 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
           )}
         </div>
 
+        <div className="space-y-1">
+          <IntensityLegend className="text-xs" />
+          <p className="text-xs text-muted-foreground">
+            Werte je Stück oder Portion sind damit nicht vergleichbar und haben keine Balken.
+          </p>
+        </div>
+
         {visible.length === 0 ? (
           <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">
             {query.trim()
@@ -415,9 +387,9 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
               : 'Kein Faktor passt zu den gewählten Filtern.'}
           </p>
         ) : sort === 'group' ? (
-          <div className="space-y-8">
+          <div className="space-y-3 sm:space-y-8">
             {visibleGroups.map((group) => (
-              <FactorGroupSection key={group.group} {...group} />
+              <FactorGroupSection key={group.group} {...group} filtering={filtering} />
             ))}
           </div>
         ) : (
@@ -430,7 +402,7 @@ function FactorsContent({ factors }: { factors: EmissionCategory[] }) {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col-reverse justify-end gap-1.5 border-black/15 p-6 not-first:border-t sm:not-first:border-t-0 sm:not-first:border-l">
+    <div className="flex flex-col-reverse justify-end gap-1.5 border-black/15 p-3 not-first:border-l sm:p-6">
       <dt className="text-sm leading-snug opacity-80">{label}</dt>
       <dd className="font-mono text-[clamp(2.4rem,5vw,3.5rem)] leading-none font-medium tracking-[-0.05em]">
         {value}
@@ -453,7 +425,7 @@ function FilterChip({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${
         pressed
           ? 'border-primary bg-primary text-primary-foreground'
           : 'bg-background hover:bg-muted'
@@ -468,22 +440,47 @@ function FactorGroupSection({
   group,
   label,
   factors,
+  filtering,
 }: {
   group: string
   label: string
   factors: EmissionCategory[]
+  filtering: boolean
 }) {
   const id = `factor-group-${group}`
+  // On phones the groups start closed, a search or filter opens what it found.
+  const folds = useIsPhone() && !filtering
+  const [open, setOpen] = useState(false)
+  const title = (
+    <>
+      <CategoryTile category={{ slug: group, category_group: group }} size="sm" />
+      {label}
+      <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-xs font-normal text-muted-foreground">
+        {factors.length}
+      </span>
+    </>
+  )
   return (
     <section aria-labelledby={id} className="space-y-2.5">
-      <h3 id={id} className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
-        <CategoryTile category={{ slug: group, category_group: group }} size="sm" />
-        {label}
-        <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-xs font-normal text-muted-foreground">
-          {factors.length}
-        </span>
+      <h3 id={id} className="text-base font-semibold tracking-tight">
+        {folds ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className={cn('flex w-full items-center gap-2.5 rounded-lg text-left', FOCUS)}
+          >
+            {title}
+            <ChevronDown
+              aria-hidden="true"
+              className={cn('ml-auto size-4 text-muted-foreground', open && 'rotate-180')}
+            />
+          </button>
+        ) : (
+          <span className="flex items-center gap-2.5">{title}</span>
+        )}
       </h3>
-      <FactorList labelledBy={id} factors={factors} />
+      {(!folds || open) && <FactorList labelledBy={id} factors={factors} />}
     </section>
   )
 }
@@ -536,14 +533,14 @@ function FactorList({
               )}
             </div>
             <p className="flex items-center justify-end gap-3 text-right">
-              <span className="hidden w-7 justify-end sm:inline-flex">
+              <span className="inline-flex w-4 justify-end">
                 <IntensityMeter category={factor} />
               </span>
               <span className="font-mono text-sm font-medium tabular-nums">
                 {formatFactor(factor)}
               </span>
             </p>
-            <p className="col-span-3 col-start-1 text-xs text-muted-foreground md:col-span-1 md:col-start-auto">
+            <p className="col-span-3 col-start-1 text-xs text-muted-foreground max-sm:line-clamp-1 md:col-span-1 md:col-start-auto">
               {factor.source_url ? (
                 <a
                   href={factor.source_url}

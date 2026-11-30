@@ -10,8 +10,8 @@ test('a new page always starts at the top', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Datenbasis' })).toBeVisible()
   // The page is only long once the factor list is there.
   await expect(
-    page.getByRole('region', { name: 'Alle Faktoren' }).getByRole('listitem'),
-  ).not.toHaveCount(0)
+    page.getByRole('region', { name: 'Alle Faktoren' }).getByRole('heading', { level: 3 }).first(),
+  ).toBeVisible()
 
   await page.evaluate(`window.scrollTo(0, document.documentElement.scrollHeight)`)
   await expect.poll(() => page.evaluate(scrollY())).toBeGreaterThan(500)
