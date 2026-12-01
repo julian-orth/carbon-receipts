@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import {
   ArrowRight,
   Camera,
@@ -211,6 +212,7 @@ function MonthGroup({
 
 function InProgressItem({ receipt, now }: { receipt: Receipt; now: number }) {
   const start = useStartProcessing()
+  const demo = useDemoGate()
   const label = receiptLabel(receipt)
   const step = serverStepIndex(receipt)
   const running = receipt.status === 'processing'
@@ -248,7 +250,9 @@ function InProgressItem({ receipt, now }: { receipt: Receipt; now: number }) {
           <Button
             variant="outline"
             className="h-10 rounded-full px-4"
-            onClick={() => start.mutate(receipt.id)}
+            onClick={() => {
+              if (!demo.block()) start.mutate(receipt.id)
+            }}
             disabled={start.isPending}
           >
             <Play aria-hidden />
@@ -278,6 +282,7 @@ function ReceiptListItem({
   maxKg: number
 }) {
   const retry = useRetryReceipt()
+  const demo = useDemoGate()
   const { openPicker } = useUploadFlow()
   const label = receiptLabel(receipt)
   const reviewable = receipt.status === 'review' || receipt.status === 'done'
@@ -350,7 +355,9 @@ function ReceiptListItem({
           <Button
             variant="outline"
             className="h-10 rounded-full px-4"
-            onClick={() => retry.mutate(receipt.id)}
+            onClick={() => {
+              if (!demo.block()) retry.mutate(receipt.id)
+            }}
             disabled={retry.isPending}
           >
             <RotateCcw aria-hidden />

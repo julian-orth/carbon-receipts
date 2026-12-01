@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { X } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -31,6 +32,7 @@ export function UploadFlowProvider({ children }: { children: ReactNode }) {
   const auth = useAuth()
   const userId = auth.status === 'authenticated' ? auth.user.id : null
   const upload = useUploadReceipt()
+  const demo = useDemoGate()
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [validationError, setValidationError] = useState<string | null>(null)
@@ -87,7 +89,7 @@ export function UploadFlowProvider({ children }: { children: ReactNode }) {
   }
 
   function uploadFile(file: File | undefined) {
-    if (!file || upload.isPending || !userId) return
+    if (!file || upload.isPending || !userId || demo.block()) return
     upload.reset()
     const result = validateReceiptFile(file)
     if (!result.ok) {
@@ -116,7 +118,9 @@ export function UploadFlowProvider({ children }: { children: ReactNode }) {
   const uploadingName = upload.isPending ? upload.variables.file.name : null
   const value = useMemo(
     () => ({
-      openPicker: () => inputRef.current?.click(),
+      openPicker: () => {
+        if (!demo.block()) inputRef.current?.click()
+      },
       uploadFile,
       isUploading: upload.isPending,
       uploadingName,
@@ -127,7 +131,7 @@ export function UploadFlowProvider({ children }: { children: ReactNode }) {
     // `uploadFile` and `endHandOver` only read fresh state through the mutation, refs and
     // state updaters.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [upload.isPending, uploadingName, userId, previewUrl, previewReceiptId],
+    [upload.isPending, uploadingName, userId, previewUrl, previewReceiptId, demo],
   )
 
   const error =

@@ -55,3 +55,13 @@ test('demo: the receipt waiting for review flags uncertain items', async ({ page
   await salmon.getByRole('radio', { name: 'kg', exact: true }).check({ force: true })
   await expect(salmon.getByText('400 g CO₂e')).toBeVisible()
 })
+
+test('demo: writing is refused with a way to the login', async ({ page }) => {
+  await signInAsDemo(page)
+  await page.getByRole('button', { name: 'Beleg hochladen' }).first().click()
+
+  const dialog = page.getByRole('alertdialog', { name: 'In der Demo nicht möglich' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Anmelden' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Anmelden' })).toBeVisible()
+})

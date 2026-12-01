@@ -22,7 +22,7 @@ dashboard shows the trend, hotspots, concrete alternatives and a monthly goal.
 
 ## Features
 
-- **Magic-link login** (PKCE) and an optional public demo account
+- **Magic-link login** (PKCE) and an optional, read-only public demo account
 - **Photo upload** to private storage, processed by an edge function in the background; the list
   follows the status live via Realtime
 - **LLM pipeline** with Gemini Flash, Groq as fallback, exponential backoff, Zod validation of

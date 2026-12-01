@@ -156,9 +156,8 @@ export function PrivacyPage() {
       <section>
         <h2>Demo-Konto</h2>
         <p>
-          Das Demo-Konto wird von allen Besuchern geteilt und ist mit Beispieldaten gefüllt. Was du
-          dort eingibst oder hochlädst, können andere Besucher sehen. Gib dort keine persönlichen
-          Daten ein und lade keine echten Belege hoch.
+          Das Demo-Konto wird von allen Besuchern geteilt, ist mit Beispieldaten gefüllt und nur zum
+          Ansehen: Dort lässt sich nichts eingeben, hochladen, ändern oder herunterladen.
         </p>
       </section>
     </LegalPage>

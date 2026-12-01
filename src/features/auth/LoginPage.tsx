@@ -236,7 +236,7 @@ export function LoginPage() {
                   Demo ansehen
                 </Button>
                 <p className="text-center text-xs text-muted-foreground">
-                  Mit Beispieldaten, ohne Anmeldung. Die Demo wird regelmäßig zurückgesetzt.
+                  Mit Beispieldaten, ohne Anmeldung. Die Demo ist nur zum Ansehen.
                 </p>
                 {demoSignIn.isError && (
                   <p role="alert" className="text-center text-sm text-destructive">

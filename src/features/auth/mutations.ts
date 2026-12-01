@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { env } from '@/lib/env'
 import { supabase } from '@/lib/supabase'
+import { isDemoUser } from './demo'
 
 export function useSendMagicLink() {
   return useMutation({
@@ -20,7 +21,11 @@ export function useSendMagicLink() {
 export function useSignOut() {
   return useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.auth.signOut()
+      // The demo is shared: a global sign-out would end every other visitor's session.
+      const { data } = await supabase.auth.getSession()
+      const { error } = await supabase.auth.signOut(
+        isDemoUser(data.session?.user) ? { scope: 'local' } : undefined,
+      )
       if (error) throw error
     },
   })
