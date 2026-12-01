@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useId } from 'react'
 import { useForm } from 'react-hook-form'
@@ -29,6 +30,7 @@ export function GoalForm({
   onDone: () => void
 }) {
   const save = useSaveMonthlyGoal()
+  const demo = useDemoGate()
   const inputId = useId()
   const errorId = useId()
   const hintId = useId()
@@ -39,6 +41,7 @@ export function GoalForm({
   const error = form.formState.errors.target?.message
 
   const onSubmit = form.handleSubmit(({ target }) => {
+    if (demo.block()) return
     const targetKg = parseDecimal(target) ?? 0
     save.mutate({ targetKg, existingId: goal?.id ?? null }, { onSuccess: onDone })
   })

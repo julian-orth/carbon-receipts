@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { Camera, Check, Clock, LoaderCircle, Play, RotateCcw, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -48,6 +49,7 @@ export function LiveAnalysis({
   const help = failureHelp(receipt.error_code)
   const start = useStartProcessing()
   const retry = useRetryReceipt()
+  const demo = useDemoGate()
   const now = useNow(15_000)
   const { openPicker } = useUploadFlow()
   // Only changes animate: on arrival the page itself is the change.
@@ -155,13 +157,23 @@ export function LiveAnalysis({
         {(failed || (waiting && canStartProcessing(receipt, now))) && (
           <div className="flex flex-wrap items-center gap-2">
             {waiting && (
-              <Button onClick={() => start.mutate(receipt.id)} disabled={start.isPending}>
+              <Button
+                onClick={() => {
+                  if (!demo.block()) start.mutate(receipt.id)
+                }}
+                disabled={start.isPending}
+              >
                 {start.isPending ? <Spinner /> : <Play aria-hidden className="fill-current" />}
                 Analyse starten
               </Button>
             )}
             {failed && help.canRetry && (
-              <Button onClick={() => retry.mutate(receipt.id)} disabled={retry.isPending}>
+              <Button
+                onClick={() => {
+                  if (!demo.block()) retry.mutate(receipt.id)
+                }}
+                disabled={retry.isPending}
+              >
                 {retry.isPending ? <Spinner /> : <RotateCcw aria-hidden />}
                 Erneut versuchen
               </Button>

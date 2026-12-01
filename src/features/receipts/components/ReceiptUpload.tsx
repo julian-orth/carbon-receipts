@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { ArrowUp, Camera, ShieldCheck } from 'lucide-react'
 import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { Spinner } from '@/components/ui/spinner'
@@ -76,6 +77,7 @@ function HowItWorks() {
 export function ReceiptUpload() {
   const auth = useAuth()
   const { uploadFile, isUploading, uploadingName } = useUploadFlow()
+  const demo = useDemoGate()
   const inputId = useId()
   const hintId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -117,6 +119,10 @@ export function ReceiptUpload() {
           aria-describedby={hintId}
           disabled={isUploading}
           onChange={onChange}
+          // Also covers a click on the label: no file picker in the demo.
+          onClick={(event) => {
+            if (demo.block()) event.preventDefault()
+          }}
         />
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- drag & drop is a pointer-only enhancement; the file input is the keyboard path */}
         <label

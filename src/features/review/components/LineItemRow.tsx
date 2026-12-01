@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, ChevronDown, CornerDownLeft, Info, Trash2, TriangleAlert } from 'lucide-react'
 import { type KeyboardEvent, useId, useMemo } from 'react'
@@ -81,6 +82,7 @@ export function LineItemRow({
 }: LineItemRowProps) {
   const save = useSaveLineItem()
   const remove = useDeleteLineItem()
+  const demo = useDemoGate()
   const baseId = useId()
   const values = useMemo(() => formValues(item), [item])
   const form = useForm<RowForm>({
@@ -109,6 +111,7 @@ export function LineItemRow({
       : null
 
   const onSubmit = form.handleSubmit((data) => {
+    if (demo.block()) return
     const nextQuantity = parseQuantityInput(data.quantity) ?? null
     const nextUnit = data.unit === '' ? null : data.unit
     const nextCategory = data.categoryId ? categoriesById.get(data.categoryId) : undefined

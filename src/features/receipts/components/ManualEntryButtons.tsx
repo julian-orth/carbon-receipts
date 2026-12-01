@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { PenLine } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -9,6 +10,7 @@ import { useCreateManualReceipt, useStartManualEntry } from '../queries'
 /** "Von Hand erfassen": a new receipt without a photo, opened right away for typing. */
 export function NewManualReceiptButton({ className }: { className?: string }) {
   const create = useCreateManualReceipt()
+  const demo = useDemoGate()
   const navigate = useNavigate()
   return (
     <>
@@ -17,9 +19,10 @@ export function NewManualReceiptButton({ className }: { className?: string }) {
         variant="outline"
         disabled={create.isPending}
         className={cn('h-10 rounded-full px-4', className)}
-        onClick={() =>
+        onClick={() => {
+          if (demo.block()) return
           create.mutate(isoDay(new Date()), { onSuccess: (id) => void navigate(`/receipts/${id}`) })
-        }
+        }}
       >
         {create.isPending ? <Spinner /> : <PenLine aria-hidden />}
         Von Hand erfassen
@@ -46,6 +49,7 @@ export function ManualEntryForFailedButton({
   className?: string
 }) {
   const start = useStartManualEntry()
+  const demo = useDemoGate()
   return (
     <>
       <Button
@@ -54,7 +58,9 @@ export function ManualEntryForFailedButton({
         size={size}
         disabled={start.isPending}
         className={className}
-        onClick={() => start.mutate(receiptId, { onSuccess: onStarted })}
+        onClick={() => {
+          if (!demo.block()) start.mutate(receiptId, { onSuccess: onStarted })
+        }}
       >
         {start.isPending ? <Spinner /> : <PenLine aria-hidden />}
         Von Hand erfassen

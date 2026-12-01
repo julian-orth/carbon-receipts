@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { ArrowLeft, CheckCheck, Info, PartyPopper, Sparkles } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
@@ -293,6 +294,7 @@ function ItemEditor({
   animate: boolean
 }) {
   const confirm = useConfirmReceipt(receipt.id)
+  const demo = useDemoGate()
   const doneHeadingRef = useRef<HTMLParagraphElement>(null)
   const categoriesById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
   const openItems = items.filter(isOpen)
@@ -452,7 +454,9 @@ function ItemEditor({
               </span>
             )}
             <Button
-              onClick={() => confirm.mutate()}
+              onClick={() => {
+                if (!demo.block()) confirm.mutate()
+              }}
               disabled={confirm.isPending}
               variant={openItems.length > 0 ? 'outline' : 'default'}
             >

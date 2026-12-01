@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus } from 'lucide-react'
 import { useId, useState } from 'react'
@@ -59,6 +60,7 @@ export function AddItemForm({
   const [open, setOpen] = useState(startOpen)
   const [added, setAdded] = useState<string | null>(null)
   const add = useAddLineItem(receiptId)
+  const demo = useDemoGate()
   const baseId = useId()
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: empty })
   const draft = useWatch({ control: form.control })
@@ -79,6 +81,7 @@ export function AddItemForm({
     : null
 
   const onSubmit = form.handleSubmit((values) => {
+    if (demo.block()) return
     const selected = categoriesById.get(values.categoryId)
     if (!selected) return
     const item = buildNewItem(

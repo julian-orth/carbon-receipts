@@ -201,5 +201,6 @@ describe('AccountPage', () => {
     expect(await screen.findByText('Das ist das gemeinsame Demo-Konto')).toBeVisible()
     expect(screen.getByRole('button', { name: /Konto löschen …/ })).toBeDisabled()
     expect(await screen.findByLabelText('Name (optional)')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Meine Daten herunterladen' })).toBeDisabled()
   })
 })

@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { Trash2 } from 'lucide-react'
 import {
   AlertDialog,
@@ -27,6 +28,7 @@ export function DeleteReceiptButton({
   onDeleted?: () => void
 }) {
   const deleteReceipt = useDeleteReceipt()
+  const demo = useDemoGate()
 
   return (
     <AlertDialog>
@@ -35,7 +37,13 @@ export function DeleteReceiptButton({
           Löschen fehlgeschlagen
         </span>
       )}
-      <AlertDialogTrigger asChild>
+      <AlertDialogTrigger
+        asChild
+        // Prevented before the confirmation opens: there is nothing to confirm in the demo.
+        onClick={(event) => {
+          if (demo.block()) event.preventDefault()
+        }}
+      >
         {buttonLabel ? (
           <Button variant="outline" size="sm" disabled={deleteReceipt.isPending}>
             <Trash2 aria-hidden />

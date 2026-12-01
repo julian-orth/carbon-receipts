@@ -705,3 +705,16 @@ them on request.
   anyway, which then open in the review with the "no food" note.
 - Deploy order: `supabase db push` before the function, or the new code violates the constraint.
 - The admin page polls (uploads every 10 s, figures every minute); it showed old results before.
+
+## 053 – The demo account is read-only
+
+- Its password ships in the bundle, so every visitor could upload files, change the display name or
+  delete the sample data through the API; disabled buttons did not help, and the nightly reset
+  kept files and the name.
+- Restrictive RLS policies (tables and Storage), a check in the two SECURITY DEFINER functions and
+  in `process-receipt` enforce it; `delete-account` already refused it.
+- The UI keeps the buttons and answers them with a dialog that leads to the login. The data export
+  is disabled. Signing out of the demo is local, so it does not end other visitors' sessions.
+- Price: visitors can no longer try an upload without an account (changes 032).
+- Not covered: Auth endpoints (a visitor can still sign everyone out or enrol an MFA factor;
+  disable TOTP in the dashboard).

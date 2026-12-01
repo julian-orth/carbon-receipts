@@ -1,3 +1,4 @@
+import { useDemoGate } from '@/features/auth/demo'
 import { Pencil } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,7 @@ export function ReceiptDetailsEditor({ receipt }: { receipt: Receipt }) {
   const [merchant, setMerchant] = useState(receipt.merchant ?? '')
   const [purchasedAt, setPurchasedAt] = useState(receipt.purchased_at ?? '')
   const update = useUpdateReceiptDetails()
+  const demo = useDemoGate()
   const baseId = useId()
 
   if (!editing) {
@@ -35,6 +37,7 @@ export function ReceiptDetailsEditor({ receipt }: { receipt: Receipt }) {
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
+    if (demo.block()) return
     update.mutate({ id: receipt.id, merchant, purchasedAt }, { onSuccess: () => setEditing(false) })
   }
 

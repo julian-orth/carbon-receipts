@@ -18,7 +18,8 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useAuth } from '@/features/auth/auth-context'
-import { demoCredentials, useSignOut } from '@/features/auth/mutations'
+import { isDemoUser, useDemoGate } from '@/features/auth/demo'
+import { useSignOut } from '@/features/auth/mutations'
 import { useReceipts, useReceiptTotals } from '@/features/receipts/queries'
 import { formatDate } from '@/lib/format'
 import { formatCo2e } from '@/lib/format-co2'
@@ -76,8 +77,9 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 export function AccountPage() {
   const auth = useAuth()
+  const demo = useDemoGate()
   if (auth.status !== 'authenticated') return null
-  const isDemo = demoCredentials !== null && auth.user.email === demoCredentials.email
+  const isDemo = isDemoUser(auth.user)
 
   return (
     <div className="space-y-8">
@@ -95,8 +97,13 @@ export function AccountPage() {
         <Alert>
           <AlertTitle>Das ist das gemeinsame Demo-Konto</AlertTitle>
           <AlertDescription>
-            Es enthält Beispieldaten und wird von allen Besuchern geteilt. Name ändern und Löschen
-            sind hier deshalb ausgeschaltet.
+            <p>
+              Es enthält Beispieldaten, wird von allen Besuchern geteilt und ist nur zum Ansehen.
+              Für eigene Belege melde dich mit deiner E-Mail-Adresse an.
+            </p>
+            <Button size="sm" className="mt-2" onClick={demo.goToLogin}>
+              Zum Login
+            </Button>
           </AlertDescription>
         </Alert>
       )}
@@ -104,7 +111,7 @@ export function AccountPage() {
       <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
         <ProfileSection userId={auth.user.id} email={auth.user.email ?? ''} disabled={isDemo} />
         <UsageSection />
-        <DataSection email={auth.user.email} />
+        <DataSection email={auth.user.email} isDemo={isDemo} />
         <DangerSection isDemo={isDemo} />
       </div>
     </div>
@@ -303,7 +310,7 @@ function download(fileName: string, content: string) {
   URL.revokeObjectURL(url)
 }
 
-function DataSection({ email }: { email: string | undefined }) {
+function DataSection({ email, isDemo }: { email: string | undefined; isDemo: boolean }) {
   const exportData = useExportData(email)
 
   function startExport() {
@@ -326,11 +333,16 @@ function DataSection({ email }: { email: string | undefined }) {
         Positionen und Ziele, aber weder Fotos noch gelernte Zuordnungen.
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" onClick={startExport} disabled={exportData.isPending}>
+        <Button variant="outline" onClick={startExport} disabled={isDemo || exportData.isPending}>
           {exportData.isPending ? <Spinner /> : <Download aria-hidden />}
           Meine Daten herunterladen
         </Button>
       </div>
+      {isDemo && (
+        <p className="text-sm text-muted-foreground">
+          Im gemeinsamen Demo-Konto ist der Download ausgeschaltet.
+        </p>
+      )}
       {exportData.isError && (
         <p role="alert" className="text-sm text-destructive">
           Der Download hat nicht geklappt. Bitte versuche es erneut.

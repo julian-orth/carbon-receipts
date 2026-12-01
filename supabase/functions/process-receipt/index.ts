@@ -314,6 +314,9 @@ Deno.serve(async (req) => {
   // Validates the JWT against Supabase Auth (works with legacy and asymmetric keys).
   const { data: auth, error: authError } = await admin.auth.getUser(token)
   if (authError || !auth.user) return json(401, { error: 'Invalid token' })
+  // This function writes with the service role, past the read-only policies of the demo.
+  if (auth.user.app_metadata.demo === true)
+    return json(403, { error: 'The demo account is read-only' })
 
   const body = bodySchema.safeParse(await req.json().catch(() => null))
   if (!body.success) return json(400, { error: 'Body must be { receipt_id: uuid }' })
