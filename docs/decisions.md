@@ -674,3 +674,10 @@ them on request.
   any id, merchant, file name or content, behind the same admin check. This narrows the
   "aggregates only" promise of 042; the privacy page says so.
 - The aggregated figures stay, folded under "Weitere Statistiken".
+
+## 048 – A price is never an amount
+
+- On "unit price x count" lines the model stored the line total as litres or kilograms. The prompt
+  now explains the columns, and `resolveAmount` drops a kg/l amount that equals the line price.
+- Cost: a real weight at exactly 1.00 per kg or litre is dropped too and has to be entered in the
+  review. A visible gap is preferred over a wrong CO₂e value.

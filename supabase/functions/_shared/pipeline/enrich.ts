@@ -54,8 +54,14 @@ export function resolveAmount(
   item: ExtractedItem,
   learned?: { quantity: number; unit: EmissionUnit } | null,
 ): Amount | null {
+  // Models have read the line total as the amount ("0,29 x 6 = 1,74" → 1.74 l). A weight or
+  // volume identical to the price is dropped: a missing amount gets reviewed, a wrong one may not.
+  const priceAsAmount =
+    item.price !== null &&
+    item.quantity === item.price &&
+    ['kg', 'l'].includes(item.unit?.toLowerCase() ?? '')
   const explicit =
-    item.quantity !== null && item.unit !== null
+    item.quantity !== null && item.unit !== null && !priceAsAmount
       ? normalizeQuantity(item.quantity, item.unit)
       : null
   const pack = parsePackSize(item.raw_text)

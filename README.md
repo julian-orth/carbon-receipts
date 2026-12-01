@@ -116,8 +116,9 @@ discounter bon with 30 article lines, 2026-11-27, local setup), which says littl
 | Test set         | number and kinds of real receipts (supermarkets, discounters, markets) | 1 discounter |
 
 Misses: creamed spinach filed as salad; chopped tomatoes filed as canned vegetables; one product
-with an unclear name got no category. Seen but not yet scored: on "price x count" lines the line
-total was stored as the amount (e.g. 6 bottles of water as 1.74 l).
+with an unclear name got no category. Also seen: on "price x count" lines the line total was
+stored as the amount (6 bottles of water as 1.74 l). The prompt and a check in code address this
+since; it has not been measured again.
 
 Method: every receipt is processed once with the production setup; items, categories, amounts and
 the total are compared with the paper bon; every miss is listed, not only the share.

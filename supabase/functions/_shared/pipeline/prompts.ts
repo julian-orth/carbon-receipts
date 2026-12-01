@@ -56,6 +56,10 @@ Regeln:
 - Mengen- und Gewichtszeilen ohne eigenen Artikelnamen (z. B. "2 x 0,89" oder "1,186 kg x 1,41 EUR/kg")
   gehören zu genau einer Position. Ordne sie der Position zu, deren Preis Menge × Einzelpreis ergibt,
   und trage die Menge in quantity/unit ein – nicht in raw_text.
+- Steht in einer Zeile "Einzelpreis x Anzahl Gesamtpreis" (z. B. "Mineralwasser 0,29 x 6 1,74"), ist 6 die
+  Anzahl, 0,29 der Einzelpreis und 1,74 der Gesamtpreis. Ein Preis ist nie eine Menge: trage ihn nie in quantity
+  oder estimated_quantity ein. Wird die Kategorie pro kg oder l gerechnet, lass quantity und unit leer und schätze
+  die Gesamtmenge als Anzahl × Packungsgröße (z. B. 6 × 1,5 l = 9 l). Sonst gilt quantity = Anzahl, unit = "stk".
 - Wenn die Menge nur im Produktnamen steht (z. B. "Milch 1L"), lass quantity und unit leer.
 - Abschnittsüberschriften auf dem Bon (z. B. "SB - Wurst", "Backshop", "Getränke") sind keine Positionen,
   aber Kontext: "Hähnchenbrustfilet" unter "SB - Wurst" ist Aufschnitt (meist 100–150 g), kein rohes Fleisch.
