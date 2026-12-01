@@ -6,8 +6,34 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="supported-color-schemes" content="light dark" />
     <title>Willkommen an Bord</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        supported-color-schemes: light dark;
+      }
+      /* Inline styles hold the light theme, so every override needs !important. */
+      @media (prefers-color-scheme: dark) {
+        .page {
+          background: #0d0f0d !important;
+        }
+        .card {
+          background: #171a17 !important;
+          border-color: #2c312c !important;
+        }
+        .text {
+          color: #d5d9d2 !important;
+        }
+        .note {
+          background: #222622 !important;
+          color: #b4bab3 !important;
+        }
+        .muted {
+          color: #959c95 !important;
+        }
+      }
+    </style>
   </head>
-  <body style="margin: 0; padding: 0; background: #f4f5f1">
+  <body class="page" style="margin: 0; padding: 0; background: #f4f5f1">
     <div style="display: none; max-height: 0; overflow: hidden; opacity: 0">
       Willkommen bei Carbon Receipts – bestätige deine Adresse und leg los.
     </div>
@@ -16,6 +42,7 @@
       width="100%"
       cellpadding="0"
       cellspacing="0"
+      class="page"
       style="background: #f4f5f1"
     >
       <tr>
@@ -25,6 +52,7 @@
             width="100%"
             cellpadding="0"
             cellspacing="0"
+            class="card"
             style="
               max-width: 520px;
               background: #ffffff;
@@ -78,7 +106,10 @@
             </tr>
             <tr>
               <td style="padding: 28px 32px 8px">
-                <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #3b413b">
+                <p
+                  class="text"
+                  style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #3b413b"
+                >
                   Schön, dass du da bist! Bestätige deine E-Mail-Adresse, dann kannst du deinen
                   ersten Kassenbon fotografieren und sehen, wie viel CO&#8322;e dein Einkauf
                   verursacht.
@@ -107,6 +138,7 @@
             <tr>
               <td style="padding: 24px 32px 8px">
                 <p
+                  class="note"
                   style="
                     margin: 0;
                     padding: 14px 16px;
@@ -124,16 +156,22 @@
             </tr>
             <tr>
               <td style="padding: 16px 32px 28px">
-                <p style="margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: #7a817a">
+                <p
+                  class="muted"
+                  style="margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: #7a817a"
+                >
                   Der Button funktioniert nicht? Kopiere diesen Link in deinen Browser:
                 </p>
                 <p style="margin: 0; font-size: 12px; line-height: 1.5; word-break: break-all">
-                  <a href="{{ .ConfirmationURL }}" style="color: #3b413b">{{ .ConfirmationURL }}</a>
+                  <a class="text" href="{{ .ConfirmationURL }}" style="color: #3b413b"
+                    >{{ .ConfirmationURL }}</a
+                  >
                 </p>
               </td>
             </tr>
           </table>
           <p
+            class="muted"
             style="
               margin: 20px 0 0;
               max-width: 520px;

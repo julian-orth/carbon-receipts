@@ -681,3 +681,10 @@ them on request.
   now explains the columns, and `resolveAmount` drops a kg/l amount that equals the line price.
 - Cost: a real weight at exactly 1.00 per kg or litre is dropped too and has to be entered in the
   review. A visible gap is preferred over a wrong CO₂e value.
+
+## 049 – Auth mails bring their own dark theme
+
+- The templates declared `color-scheme: light dark` without dark colors. Apple Mail then darkened
+  only the white card and left the grey text on it, which was barely readable.
+- Both templates now override page, card and text colors under `prefers-color-scheme: dark`.
+  Clients that ignore the media query keep the light inline styles.
