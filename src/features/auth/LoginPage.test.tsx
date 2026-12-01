@@ -60,6 +60,17 @@ describe('LoginPage', () => {
     expect(localStorage.getItem('carbon-receipts:auth-redirect')).toBe('/receipts')
   })
 
+  it('sends the link with the Enter key', async () => {
+    signInWithOtp.mockResolvedValue({ data: { user: null, session: null }, error: null })
+    const user = userEvent.setup()
+    renderLogin()
+
+    await user.type(screen.getByLabelText('E-Mail-Adresse'), 'alice@example.com{Enter}')
+
+    expect(await screen.findByRole('heading', { name: 'Prüfe dein Postfach' })).toBeVisible()
+    expect(signInWithOtp).toHaveBeenCalledOnce()
+  })
+
   it('shows a helpful message when rate limited', async () => {
     signInWithOtp.mockResolvedValue({
       data: { user: null, session: null },
