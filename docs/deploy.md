@@ -5,7 +5,9 @@ Vercel (frontend), Google AI Studio (Gemini) and Groq.
 
 ## 1. Supabase project
 
-1. Create a project at [supabase.com](https://supabase.com) – region **Frankfurt (eu-central-1)**.
+1. Create a project at [supabase.com](https://supabase.com) – an **EU region** (the live project runs in
+   eu-west-1, Ireland). The privacy page names it: keep `hostingRegion` in
+   `src/features/legal/legal-config.ts` and the sentence in `PrivacyPage.tsx` in step.
 2. Note the **Project URL**, the **project ref** and the **publishable key**
    (Project Settings → API Keys).
 3. Link and push the schema (migrations include the emission factors and the demo function):

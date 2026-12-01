@@ -8,7 +8,7 @@ export type LegalConfig = {
   /** Split so that the address never appears in one piece in the bundle (decision 044). */
   email: { user: string; domain: string } | null
   phone: string | null
-  /** Region of the Supabase project, e.g. "Frankfurt (EU)". */
+  /** Region of the Supabase project, e.g. "Irland (EU)". */
   hostingRegion: string | null
 }
 
@@ -16,7 +16,7 @@ export const LEGAL: LegalConfig = {
   name: 'Julian Orth',
   email: { user: 'kontakt', domain: 'julianorth.de' },
   phone: null,
-  hostingRegion: 'Frankfurt (EU)',
+  hostingRegion: 'Irland (EU)',
 }
 
 /** Fields still empty – used for the warning on the legal pages. */
