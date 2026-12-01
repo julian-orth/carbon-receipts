@@ -75,6 +75,31 @@ describe('resolveAmount', () => {
   })
 })
 
+describe('a price read as the amount', () => {
+  it('is not taken as a weight or volume', () => {
+    const water = { raw_text: 'Mineralwasser', quantity: 1.74, unit: 'l', price: 1.74 }
+    expect(resolveAmount(item(water))).toBeNull()
+    expect(resolveAmount(item({ ...water, estimated_quantity: 9, estimated_unit: 'l' }))).toEqual({
+      quantity: 9,
+      unit: 'l',
+      source: 'estimated',
+    })
+  })
+
+  it('leaves printed weights and counts alone', () => {
+    expect(resolveAmount(item({ quantity: 0.44, unit: 'kg', price: 0.88 }))).toEqual({
+      quantity: 0.44,
+      unit: 'kg',
+      source: 'receipt',
+    })
+    expect(resolveAmount(item({ quantity: 2, unit: 'stk', price: 2 }))).toEqual({
+      quantity: 2,
+      unit: 'piece',
+      source: 'receipt',
+    })
+  })
+})
+
 describe('buildLineItems', () => {
   it('uses the model category and calculates CO2e', () => {
     const [row] = buildLineItems({
