@@ -5,7 +5,7 @@ const full: LegalConfig = {
   name: 'Max Mustermann',
   email: { user: 'max', domain: 'example.com' },
   phone: null,
-  hostingRegion: 'Frankfurt (EU)',
+  hostingRegion: 'Irland (EU)',
 }
 
 describe('missingLegalFields', () => {

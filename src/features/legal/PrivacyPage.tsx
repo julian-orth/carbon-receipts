@@ -83,7 +83,7 @@ export function PrivacyPage() {
         <p>
           Die Anbieter haben ihren Sitz außerhalb der EU oder gehören zu Unternehmen mit Sitz dort,
           vor allem in den USA. Daten können deshalb auch dann in solche Länder gelangen, wenn sie
-          in Frankfurt gespeichert sind.
+          in Irland gespeichert sind.
         </p>
         <p>Die CO₂-Werte berechnet die App selbst. Daten werden nicht verkauft.</p>
       </section>
