@@ -9,6 +9,12 @@ const adminKeys = {
   dashboard: (days: number) => [...adminKeys.all, 'dashboard', days] as const,
 }
 
+/**
+ * The admin page shows what other sessions are doing, which Realtime does not deliver here:
+ * poll while the tab is visible, and refetch when it gets the focus back.
+ */
+const LIVE = { refetchInterval: 10_000, refetchOnWindowFocus: 'always' } as const
+
 /** Whether the signed-in user may see the admin page (the database decides, not the client). */
 export function useIsAdmin() {
   const auth = useAuth()
@@ -25,11 +31,12 @@ export function useAdminDashboard(days: number) {
   return useQuery({
     queryKey: adminKeys.dashboard(days),
     queryFn: () => fetchAdminDashboard(days),
-    staleTime: 60_000,
+    ...LIVE,
+    refetchInterval: 60_000,
     placeholderData: keepPreviousData,
   })
 }
 
 export function useAdminUploads() {
-  return useQuery({ queryKey: adminKeys.uploads(), queryFn: fetchAdminUploads, staleTime: 30_000 })
+  return useQuery({ queryKey: adminKeys.uploads(), queryFn: fetchAdminUploads, ...LIVE })
 }
