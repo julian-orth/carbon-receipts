@@ -688,3 +688,11 @@ them on request.
   only the white card and left the grey text on it, which was barely readable.
 - Both templates now override page, card and text colors under `prefers-color-scheme: dark`.
   Clients that ignore the media query keep the light inline styles.
+
+## 050 – No manual chunk for the chart library
+
+- The `charts` group held recharts but not the packages it depends on. Those landed in the dashboard
+  chunk, the two imported each other, and the production dashboard crashed with
+  "E is not a function". The dev server does not bundle, so neither tests nor E2E saw it.
+- The group is gone; recharts ships with the lazy dashboard chunk. Check chunking changes with
+  `npm run build && npx vite preview`.
