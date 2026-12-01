@@ -1,7 +1,7 @@
 import type { ReceiptExtraction } from './schema.ts'
 
 /** Reasons an analysis can fail for with a message that helps the user. */
-export type ExtractionFailure = 'not_a_receipt' | 'unreadable' | 'cut_off' | 'no_items'
+export type ExtractionFailure = 'not_a_receipt' | 'unreadable' | 'non_food' | 'no_items'
 
 /** Every `receipts.error_code`: the extraction failures plus the operational ones. */
 export type FailureCode = ExtractionFailure | 'quota' | 'ai_unavailable' | 'no_file' | 'unknown'
@@ -13,16 +13,20 @@ export type ReceiptNote =
 export const FAILURE_MESSAGE: Record<ExtractionFailure, string> = {
   not_a_receipt: 'Das sieht nicht nach einem Kassenbon aus.',
   unreadable: 'Der Bon ist auf dem Foto nicht gut genug lesbar.',
-  cut_off: 'Der Bon ist auf dem Foto abgeschnitten.',
+  non_food: 'Auf dem Beleg wurden keine Lebensmittel, Getränke oder Kraftstoffe erkannt.',
   no_items: 'Auf dem Beleg wurden keine Positionen erkannt.',
 }
 
-/** Why an extraction cannot be used at all, or null when there is something to review. */
+/**
+ * Why an extraction cannot be used at all, or null when there is something to review.
+ * A reported "cut_off" never explains an empty result: models claim it for receipts they
+ * simply could not use, and a general message is better than a wrong one.
+ */
 export function assessExtraction(extraction: ReceiptExtraction): ExtractionFailure | null {
   if (extraction.document_type === 'not_a_receipt') return 'not_a_receipt'
   if (extraction.items.length > 0) return null
   if (extraction.issues.includes('unreadable')) return 'unreadable'
-  if (extraction.issues.includes('cut_off')) return 'cut_off'
+  if (extraction.issues.includes('non_food_only')) return 'non_food'
   return 'no_items'
 }
 

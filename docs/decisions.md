@@ -696,3 +696,12 @@ them on request.
   "E is not a function". The dev server does not bundle, so neither tests nor E2E saw it.
 - The group is gone; recharts ships with the lazy dashboard chunk. Check chunking changes with
   `npm run build && npx vite preview`.
+
+## 051 – A general failure beats a wrong one
+
+- A pharmacy receipt failed as "cut off": the fallback model returned no items and claimed the
+  photo was cropped. An empty result is no longer explained by `cut_off`.
+- New code `non_food` for receipts with nothing to calculate; the prompt asks for their lines
+  anyway, which then open in the review with the "no food" note.
+- Deploy order: `supabase db push` before the function, or the new code violates the constraint.
+- The admin page polls (uploads every 10 s, figures every minute); it showed old results before.

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(10);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('99999999-9999-9999-9999-999999999999', 'codes@example.com');
@@ -42,6 +42,10 @@ select results_eq(
   $$ select error_code from public.receipts where id = 'ffffffff-0000-0000-0000-000000000002' $$,
   $$ values ('not_a_receipt') $$,
   'a failure keeps its machine-readable reason'
+);
+select lives_ok(
+  $$ update public.receipts set error_code = 'non_food' where id = 'ffffffff-0000-0000-0000-000000000002' $$,
+  'a receipt without anything to calculate has its own code'
 );
 select throws_ok(
   $$ update public.receipts set error_code = 'made_up' where id = 'ffffffff-0000-0000-0000-000000000002' $$,

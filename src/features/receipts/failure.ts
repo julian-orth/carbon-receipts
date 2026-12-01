@@ -37,9 +37,19 @@ const FAILURE_HELP: Record<string, FailureHelp> = {
     canRetry: false,
     canUploadNew: true,
   },
+  non_food: {
+    title: 'Keine Lebensmittel erkannt',
+    tips: [
+      'CO₂e wird nur für Lebensmittel, Getränke und Kraftstoff berechnet. Belege z. B. aus Apotheke oder Baumarkt enthalten davon meist nichts.',
+      'Lade einen anderen Beleg hoch, zum Beispiel aus dem Supermarkt.',
+    ],
+    canRetry: false,
+    canUploadNew: true,
+  },
   no_items: {
     title: 'Keine Positionen gefunden',
     tips: [
+      'Auf diesem Beleg konnten wir nichts zum Berechnen finden.',
       'Prüfe, ob auf dem Foto die Artikelzeilen zu sehen sind und nicht nur Summe oder Kartenzahlung.',
       'Ein Kassenbon aus dem Supermarkt funktioniert am besten. Reine Pfand- oder Rabattbons enthalten nichts zu berechnen.',
     ],
