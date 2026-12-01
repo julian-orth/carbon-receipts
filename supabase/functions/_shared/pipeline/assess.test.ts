@@ -21,9 +21,14 @@ describe('assessExtraction', () => {
 
   it('explains an empty result by the reported issue', () => {
     expect(assessExtraction(parse({ issues: ['unreadable'] }))).toBe('unreadable')
-    expect(assessExtraction(parse({ issues: ['cut_off'] }))).toBe('cut_off')
-    expect(assessExtraction(parse({ issues: ['unreadable', 'cut_off'] }))).toBe('unreadable')
+    expect(assessExtraction(parse({ issues: ['non_food_only'] }))).toBe('non_food')
+    expect(assessExtraction(parse({ issues: ['unreadable', 'non_food_only'] }))).toBe('unreadable')
     expect(assessExtraction(parse({}))).toBe('no_items')
+  })
+
+  it('does not claim a cut-off receipt when nothing was read', () => {
+    expect(assessExtraction(parse({ issues: ['cut_off'] }))).toBe('no_items')
+    expect(assessExtraction(parse({ issues: ['cut_off', 'non_food_only'] }))).toBe('non_food')
   })
 
   it('accepts a receipt with items, whatever issues were reported', () => {

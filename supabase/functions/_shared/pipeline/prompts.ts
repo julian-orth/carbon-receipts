@@ -43,9 +43,11 @@ Regeln:
 - Ist auf dem Bild kein Kassenbon und keine Quittung über Einkäufe zu sehen (z. B. Selfie, Landschaft, Brief,
   Screenshot von etwas anderem, leeres Bild), setze document_type auf "not_a_receipt" und gib items als [] zurück.
 - issues: "unreadable", wenn der Text verwackelt, zu dunkel, überbelichtet, spiegelnd oder zu klein ist und deshalb
-  Positionen fehlen oder nur geraten sind; "cut_off", wenn der Bon oben, unten oder seitlich abgeschnitten ist oder
-  nur ein Teil eines längeren Bons zu sehen ist; "multiple_receipts" nur, wenn zwei oder mehr getrennte Bons zu sehen sind, jeder
+  Positionen fehlen oder nur geraten sind; "cut_off" nur, wenn Text des Bons sichtbar über den Bildrand hinausgeht
+  und dadurch Artikelzeilen fehlen (Knicke, Hintergrund oder wenige Positionen sind kein Abschneiden); "multiple_receipts" nur, wenn zwei oder mehr getrennte Bons zu sehen sind, jeder
   mit eigenen Artikelzeilen und eigener Gesamtsumme (lies nur den deutlichsten); "non_food_only", wenn keine Position ein Lebensmittel, Getränk oder Kraftstoff ist.
+- Auch Bons ohne Lebensmittel (z. B. Apotheke, Baumarkt, Kleidung) sind Kassenbons: gib ihre Artikelzeilen mit
+  category_slug null zurück und melde "non_food_only". Lass items nicht leer, nur weil keine Kategorie passt.
 - Ein langer Bon ist EIN Bon, auch mit großen Leerräumen, Logo, Trennlinien, Steuertabelle, Rabattkasten oder
   Kartenzahlungsbeleg darunter. Das ist nie "multiple_receipts".
 - Der Bon darf in einer anderen Sprache gedruckt sein (z. B. Englisch, Französisch, Italienisch, Türkisch):

@@ -33,6 +33,7 @@ const FAILURE_LABEL: Record<string, string> = {
   unreadable: 'Nicht lesbar',
   cut_off: 'Bon abgeschnitten',
   no_items: 'Keine Positionen gefunden',
+  non_food: 'Keine Lebensmittel',
   quota: 'Tageskontingent der KI leer',
   ai_unavailable: 'KI nicht erreichbar',
   no_file: 'Datei fehlt',

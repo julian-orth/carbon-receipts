@@ -7,6 +7,7 @@ const DB_CODES = [
   'unreadable',
   'cut_off',
   'no_items',
+  'non_food',
   'quota',
   'ai_unavailable',
   'no_file',
@@ -24,7 +25,7 @@ describe('failureHelp', () => {
   })
 
   it('suggests a new photo, not a retry, when the photo is the problem', () => {
-    for (const code of ['not_a_receipt', 'unreadable', 'cut_off', 'no_items']) {
+    for (const code of ['not_a_receipt', 'unreadable', 'cut_off', 'no_items', 'non_food']) {
       expect(failureHelp(code)).toMatchObject({ canRetry: false, canUploadNew: true })
     }
   })
