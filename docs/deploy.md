@@ -137,8 +137,6 @@ These need your attention. Missing values are placeholders in the repo; nothing 
 - **Sample receipt** – replace `public/sample-receipt.png` with your real file (if the extension
   differs, update `SAMPLE_RECEIPT` in `src/features/receipts/upload/sample-receipt.ts`). The
   placeholder is a rendered example bon.
-- **Accuracy** – the README table holds the measured values (one receipt so far). Quantity and
-  CO₂e total are not measured yet.
 
 ## 8. Smoke test
 

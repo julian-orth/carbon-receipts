@@ -7,8 +7,9 @@ suggests a category; the app maps them to published emission factors and calcula
 deterministically. Uncertain matches go to a review screen, corrections are learned, and a
 dashboard shows the trend, hotspots, concrete alternatives and a monthly goal.
 
-**Live demo:** _follows after the deployment_ · **Try it:** "Demo ansehen" on the login page, or
-"Beispielbeleg ausprobieren" to run the real pipeline without a bon at hand.
+**Live:** [carbon-receipts.vercel.app](https://carbon-receipts.vercel.app) · **Try it:** "Demo
+ansehen" opens a read-only account with six months of sample data; sign in with a magic link and
+use "Beispielbeleg ausprobieren" to run the real pipeline without a bon at hand.
 
 > **The AI suggests, the code calculates.** The model only extracts text and proposes a category.
 > Every CO₂e value is `quantity × factor`, computed by one tested function and traceable to a
@@ -102,27 +103,6 @@ The values were transcribed from the studies into the migrations; nothing is fet
 are a fixed state (November 2026) and deliberately not updated – so a stored CO₂e value always
 matches the table (decision 029). The in-app page "Datenbasis" shows the complete table.
 
-## Accuracy
-
-How well does the AI read real receipts? **Measured on a single receipt so far** (a digital
-discounter bon with 30 article lines, 2026-11-27, local setup), which says little.
-
-| Metric           | What is counted                                                        | Result       |
-| ---------------- | ---------------------------------------------------------------------- | ------------ |
-| Items found      | share of the bon's article lines that were found                       | 30/30        |
-| Category correct | share of found items whose category needed no correction               | 27/30        |
-| Quantity correct | share of items with the right amount (printed or sensibly estimated)   | not measured |
-| CO₂e total close | share of receipts whose total is within 10 % of the hand-checked total | not measured |
-| Test set         | number and kinds of real receipts (supermarkets, discounters, markets) | 1 discounter |
-
-Misses: creamed spinach filed as salad; chopped tomatoes filed as canned vegetables; one product
-with an unclear name got no category. Also seen: on "price x count" lines the line total was
-stored as the amount (6 bottles of water as 1.74 l). The prompt and a check in code address this
-since; it has not been measured again.
-
-Method: every receipt is processed once with the production setup; items, categories, amounts and
-the total are compared with the paper bon; every miss is listed, not only the share.
-
 ## Tech stack
 
 React 19 · TypeScript (strict) · Vite · TanStack Query · React Router · Tailwind CSS + shadcn/ui ·
@@ -131,14 +111,14 @@ Gemini Flash / Groq · Vitest + Testing Library · pgTAP · Playwright + axe · 
 
 ## Quality
 
-| Layer            | What                                                                                                            |
-| ---------------- | --------------------------------------------------------------------------------------------------------------- |
-| Unit & component | 415 Vitest tests: calculation, units, normalization, LLM fallback, extraction assessment, all pages             |
-| Database         | 89 pgTAP tests: RLS per role, grants, status transitions, failure codes, quota, manual entry, duplicates, views |
-| Edge function    | Deno type check of both functions in CI                                                                         |
-| End-to-end       | Playwright on desktop + mobile: magic link → upload → AI → Realtime → review → dashboard, axe                   |
-| Static analysis  | strict TypeScript, type-aware lint (no floating promises, no unchecked casts), knip                             |
-| CI               | format, lint, knip, typecheck, tests, build · DB tests + types drift · Deno check · E2E                         |
+| Layer            | What                                                                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Unit & component | 465 Vitest tests: calculation, units, normalization, LLM fallback, extraction assessment, all pages                              |
+| Database         | 141 pgTAP tests: RLS per role, read-only demo, grants, status transitions, failure codes, quota, manual entry, duplicates, views |
+| Edge function    | Deno type check of both functions in CI                                                                                          |
+| End-to-end       | Playwright on desktop + mobile: magic link → upload → AI → Realtime → review → dashboard, axe                                    |
+| Static analysis  | strict TypeScript, type-aware lint (no floating promises, no unchecked casts), knip                                              |
+| CI               | format, lint, knip, typecheck, tests, build · DB tests + types drift · Deno check · E2E                                          |
 
 Lighthouse (login page, production build, mobile preset, measured locally on 2026-11-10):
 Performance 94 · Accessibility 100 · Best practices 96 · SEO 100.
@@ -236,3 +216,7 @@ or the UK.
 Deliberately left out: CSV bank exports and PDF import (decision 013) – a bank line has no items,
 so only coarse spend-based factors (kg CO₂e per EUR, off by a factor of 2–5) would be possible,
 and the one thing the app is good at, telling beef from vegetables, would be lost.
+
+## License
+
+[MIT](LICENSE)
