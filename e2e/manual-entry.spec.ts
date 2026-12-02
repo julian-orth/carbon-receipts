@@ -22,7 +22,10 @@ async function enterReceipt(page: Page, merchant: string) {
   await page.keyboard.press('Enter')
   await form.getByLabel('Menge').fill('1')
   await form.getByRole('button', { name: 'Hinzufügen' }).click()
-  await expect(page.getByRole('button', { name: /Haferdrink/ })).toBeVisible()
+  // In the list: the form's category picker also shows "Haferdrink" until it is reset.
+  await expect(
+    page.getByRole('list', { name: 'Positionen' }).getByRole('button', { name: /Haferdrink/ }),
+  ).toBeVisible()
 }
 
 test('manual entry, duplicate warning and coverage', async ({ page }) => {

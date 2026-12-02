@@ -44,5 +44,7 @@ test('dashboard, receipts and review', async ({ page }) => {
     .getByRole('link', { name: 'Prüfen' })
     .click()
   await expect(page.getByRole('heading', { level: 1, name: 'Wochenmarkt' })).toBeVisible()
+  // The totals fade in once the items are loaded; checked mid-fade their contrast is too low.
+  await expect(page.getByText('Summe', { exact: true })).toBeVisible()
   await expectNoSeriousViolations(page)
 })
