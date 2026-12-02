@@ -420,3 +420,61 @@
     12px 100%;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
 }
+
+/*
+ * "CO₂" in the landing hero: the word is always green and the colour slowly flows through it,
+ * while small bubbles rise out of it, like gas. Pure CSS; with reduced motion everything jumps to
+ * its end state (the colour looks the same, the bubbles are gone).
+ */
+.co2-word {
+  --co2-a: #4a7f0a;
+  --co2-b: #0a8fa3;
+  --co2-ring: #4d8d10;
+  position: relative;
+  display: inline-block;
+  padding-inline: 0.03em;
+  background-image: linear-gradient(100deg, var(--co2-a), var(--co2-b), var(--co2-a));
+  /* One full period is 4em wide, so moving by exactly 4em loops without a seam. */
+  background-size: 4em 100%;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: co2-flow 7s linear infinite;
+}
+.dark .co2-word {
+  --co2-a: var(--brand);
+  --co2-b: #36d3dc;
+  --co2-ring: transparent;
+}
+.co2-bubble {
+  position: absolute;
+  left: var(--x);
+  top: 0.1em;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 9999px;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--brand) 88%, transparent);
+  box-shadow: 0 0 0 0.02em var(--co2-ring);
+  opacity: 0;
+  animation: co2-rise var(--dur) ease-out var(--delay) infinite both;
+}
+@keyframes co2-flow {
+  to {
+    background-position-x: 4em;
+  }
+}
+@keyframes co2-rise {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), -0.85em) scale(1.1);
+    opacity: 0;
+  }
+}
