@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import {
   ArrowRight,
   Camera,
@@ -151,6 +152,45 @@ function SectionHeading({
   )
 }
 
+/** Custom properties are not part of `CSSProperties`. */
+type BubbleStyle = CSSProperties & Record<`--${string}`, string>
+
+/** Rising bubbles: position across the word, size, drift, duration and delay. */
+const BUBBLES = [
+  { x: '6%', size: '0.13em', drift: '-0.06em', dur: '3.4s', delay: '0s' },
+  { x: '24%', size: '0.09em', drift: '0.05em', dur: '2.8s', delay: '1.1s' },
+  { x: '41%', size: '0.16em', drift: '0.08em', dur: '3.9s', delay: '0.5s' },
+  { x: '58%', size: '0.1em', drift: '-0.07em', dur: '3.1s', delay: '1.9s' },
+  { x: '71%', size: '0.14em', drift: '0.06em', dur: '3.6s', delay: '0.2s' },
+  { x: '86%', size: '0.08em', drift: '-0.04em', dur: '2.6s', delay: '1.5s' },
+  { x: '33%', size: '0.07em', drift: '-0.05em', dur: '3.2s', delay: '2.4s' },
+  { x: '78%', size: '0.11em', drift: '0.07em', dur: '4.1s', delay: '2.9s' },
+] as const
+
+function bubbleStyle(bubble: (typeof BUBBLES)[number]): BubbleStyle {
+  return {
+    '--x': bubble.x,
+    '--size': bubble.size,
+    '--drift': bubble.drift,
+    '--dur': bubble.dur,
+    '--delay': bubble.delay,
+  }
+}
+
+/** "CO₂" as a gas: a glint runs through the word and bubbles rise out of it (see index.css). */
+function Co2Word() {
+  return (
+    <span className="co2-word">
+      CO₂
+      <span aria-hidden="true">
+        {BUBBLES.map((bubble) => (
+          <span key={bubble.x + bubble.delay} className="co2-bubble" style={bubbleStyle(bubble)} />
+        ))}
+      </span>
+    </span>
+  )
+}
+
 export function LandingPage() {
   return (
     <div className="space-y-14 sm:space-y-32">
@@ -163,17 +203,9 @@ export function LandingPage() {
         <div className="animate-rise space-y-7">
           <h1
             id="hero-title"
-            className="text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[4.2rem]"
+            className="text-[2.6rem] leading-[1.14] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[4.2rem]"
           >
-            Wie viel{' '}
-            <span className="relative isolate inline-block dark:[text-shadow:0.02em_0.02em_0_#000]">
-              CO₂
-              <span
-                aria-hidden="true"
-                className="absolute -inset-x-[0.06em] bottom-[0.13em] -z-10 h-[0.32em] bg-brand"
-              />
-            </span>{' '}
-            steckt in deinem Einkauf?
+            Wie viel <Co2Word /> steckt in deinem Einkauf?
           </h1>
           <p className="max-w-xl text-lg text-muted-foreground">
             Fotografiere den Kassenbon. Die App liest die Positionen, ordnet sie ein und rechnet den
